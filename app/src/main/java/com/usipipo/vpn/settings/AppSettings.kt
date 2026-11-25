@@ -115,6 +115,11 @@ class AppSettings(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(KEY_WIDGET_SHOW_COUNTRY, DEFAULT_WIDGET_SHOW_COUNTRY)
         set(value) = prefs.edit().putBoolean(KEY_WIDGET_SHOW_COUNTRY, value).apply()
 
+    /** Si se comprueban actualizaciones al arrancar la app. */
+    var updateAutoCheck: Boolean
+        get() = prefs.getBoolean(KEY_UPDATE_AUTO_CHECK, DEFAULT_UPDATE_AUTO_CHECK)
+        set(value) = prefs.edit().putBoolean(KEY_UPDATE_AUTO_CHECK, value).apply()
+
     companion object {
         const val KEY_THEME_MODE: String = "theme_mode"
         const val KEY_ANIMATIONS_ENABLED: String = "animations_enabled"
@@ -130,6 +135,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val KEY_BUBBLE_Y: String = "bubble_y"
         const val KEY_BACKUP_LAST_AT: String = "backup_last_at"
         const val KEY_WIDGET_SHOW_COUNTRY: String = "widget_show_country"
+        const val KEY_UPDATE_AUTO_CHECK: String = "update_auto_check"
 
         /**
          * Visible fuera de la clase porque [com.usipipo.vpn.AppContainer] borra este
@@ -155,6 +161,9 @@ class AppSettings(private val prefs: SharedPreferences) {
 
         /** El widget muestra perfil y país mientras el usuario no los oculte. */
         private const val DEFAULT_WIDGET_SHOW_COUNTRY = true
+
+        /** La comprobación de arranque sigue ocurriendo mientras el usuario no la apague. */
+        private const val DEFAULT_UPDATE_AUTO_CHECK = true
 
         fun create(context: Context): AppSettings =
             AppSettings(context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))

@@ -27,6 +27,7 @@ object BackupSettings {
         AppSettings.KEY_BUBBLE_X to settings.bubbleX,
         AppSettings.KEY_BUBBLE_Y to settings.bubbleY,
         AppSettings.KEY_WIDGET_SHOW_COUNTRY to settings.widgetShowCountry,
+        AppSettings.KEY_UPDATE_AUTO_CHECK to settings.updateAutoCheck,
     )
 
     /**
@@ -49,6 +50,8 @@ object BackupSettings {
                 AppSettings.KEY_BUBBLE_Y -> asFloat(value)?.let { settings.bubbleY = it }
                 AppSettings.KEY_WIDGET_SHOW_COUNTRY ->
                     asBoolean(value)?.let { settings.widgetShowCountry = it }
+                AppSettings.KEY_UPDATE_AUTO_CHECK ->
+                    asBoolean(value)?.let { settings.updateAutoCheck = it }
                 else -> Unit
             }
         }

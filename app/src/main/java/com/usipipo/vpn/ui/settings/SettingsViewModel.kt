@@ -27,9 +27,26 @@ class SettingsViewModel(
         SettingsRoute.TrafficBubble -> if (appSettings.bubbleEnabled) "Activada" else "Desactivada"
         SettingsRoute.Notifications -> if (appSettings.notificationsEnabled) "Activadas" else "Desactivadas"
         SettingsRoute.Updates -> "Activada"
+        SettingsRoute.Routes -> rutasResumen()
+        SettingsRoute.AdBlock -> adBlockResumen()
         SettingsRoute.Backup -> if (appSettings.backupLastAt > 0L) "Con copias" else "Sin copias"
         SettingsRoute.Storage -> StorageFormat.readable(storageBytes())
         SettingsRoute.More -> "—"
+    }
+
+    private fun rutasResumen(): String {
+        val entries = appSettings.routesEntries.split(',').count { it.trim().isNotEmpty() }
+        return when (appSettings.routesMode) {
+            "todo_por_vpn" -> if (entries > 0) "Todo excepto $entries" else "Todo por VPN"
+            "solo_rutas_elegidas" -> if (entries > 0) "Solo $entries destinos" else "Sin rutas"
+            else -> "Sin configurar"
+        }
+    }
+
+    private fun adBlockResumen(): String = when (appSettings.adBlockPreset) {
+        "adguard" -> "AdGuard"
+        "adguard_familia" -> "AdGuard familia"
+        else -> "Desactivado"
     }
 
     private fun themeLabel(): String = ThemeMode.fromKey(appSettings.themeMode).label()

@@ -5,8 +5,12 @@ import com.usipipo.vpn.settings.AppSettings
 /**
  * Lee un `.conf` guardado y lo deja listo para el túnel.
  *
- * Es el único punto donde se inyectan las apps excluidas: los sitios que leen el
- * `.conf` antes de pasarlo al túnel usan este lector en lugar de `ConfigStore`.
+ * Es el único punto donde se inyectan las configuraciones antes de pasar al túnel:
+ * 1. DNS de bloqueo de anuncios (AdBlockConfig)
+ * 2. Rutas de túnel dividido (RoutesConfig)
+ * 3. Apps excluidas (ExcludedAppsConfig)
+ *
+ * El `.conf` guardado en disco nunca se modifica: se prepara una copia en memoria.
  */
 class ConfigTextReader(
     private val store: ConfigStore,
@@ -18,14 +22,25 @@ class ConfigTextReader(
     private val installedPackages: (() -> Set<String>?)? = null,
 ) {
 
+    private val adBlockConfig = AdBlockConfig(appSettings)
+    private val routesConfig = RoutesConfig(appSettings)
+
     /**
-     * Texto del `.conf` con las apps excluidas inyectadas en su [Interface].
+     * Texto del `.conf` con todas las configuraciones inyectadas.
      *
-     * Devuelve `null` si el `.conf` no existe. Los paquetes de la lista que ya no
-     * estén instalados se quitan de la lista guardada, para no dejarbasura.
+     * Devuelve `null` si el `.conf` no existe.
+     * Orden de aplicación: DNS → Rutas → Apps excluidas.
      */
     suspend fun readForTunnel(configId: String): String? {
-        val text = store.readText(configId) ?: return null
+        var text = store.readText(configId) ?: return null
+
+        // 1. Aplicar DNS de bloqueo de anuncios (si está activo)
+        text = adBlockConfig.inject(text)
+
+        // 2. Aplicar rutas de túnel dividido (puede leer el DNS ya definitivo)
+        text = routesConfig.inject(text, adBlockConfig.dnsToInject)
+
+        // 3. Aplicar apps excluidas
         var excluidas = ExcludedAppsConfig.decode(appSettings.excludedApps)
         installedPackages?.invoke()?.let { instalados ->
             val vivas = ExcludedAppsConfig.keepInstalled(excluidas, instalados)
@@ -34,6 +49,8 @@ class ConfigTextReader(
                 excluidas = vivas
             }
         }
-        return ExcludedAppsConfig.inject(text, excluidas)
+        text = ExcludedAppsConfig.inject(text, excluidas)
+
+        return text
     }
 }

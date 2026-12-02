@@ -8,6 +8,8 @@ enum class SettingsRoute {
     TrafficBubble,
     Notifications,
     Updates,
+    Routes,
+    AdBlock,
     Backup,
     Storage,
     More,

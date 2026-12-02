@@ -207,6 +207,34 @@
     <string name="update_status_postponed">Esa versión la dejaste para más tarde</string>
     <string name="update_status_error">No se pudo comprobar si hay actualizaciones</string>
     <string name="update_no_browser">No se encontró un navegador para abrir la descarga</string>
+    <string name="updates_current_version">Versión actual</string>
+    <string name="updates_auto_check">Comprobar actualizaciones al arranque</string>
+    <string name="updates_auto_check_summary">Se comprueba al abrir la app</string>
+    <string name="updates_postponed">Versión pospuesta</string>
+    <string name="updates_clear_postponed">Quitar posponer</string>
+    <string name="updates_release_history">Ver historial de versiones</string>
+    <string name="updates_available">Hay una versión nueva disponible</string>
+
+    <!-- Túnel dividido por rutas -->
+    <string name="settings_routes">Rutas</string>
+    <string name="routes_title">Túnel dividido por rutas</string>
+    <string name="routes_mode_todo">Todo por VPN excepto</string>
+    <string name="routes_mode_solo">Solo rutas elegidas</string>
+    <string name="routes_entries_hint">Dominios, IPs o CIDR separados por coma</string>
+    <string name="routes_entries_example">Ej: google.com, 8.8.8.8, 10.0.0.0/8</string>
+    <string name="routes_summary_todo">Todo excepto %1$d destinos</string>
+    <string name="routes_summary_solo">Solo %1$d destinos</string>
+    <string name="routes_summary_empty">Sin configurar</string>
+
+    <!-- Bloqueo de anuncios por DNS -->
+    <string name="settings_adblock">Bloqueo de anuncios</string>
+    <string name="adblock_title">Bloqueo de anuncios por DNS</string>
+    <string name="adblock_desactivado">Desactivado</string>
+    <string name="adblock_adguard">AdGuard</string>
+    <string name="adblock_adguard_familia">AdGuard familia</string>
+    <string name="adblock_summary_desactivado">Sin bloqueo</string>
+    <string name="adblock_summary_adguard">AdGuard (94.140.14.14)</string>
+    <string name="adblock_summary_familia">AdGuard familia (94.140.14.15)</string>
 
     <!-- Diagnóstico y ajustes avanzados -->
     <string name="diag_title">Diagnóstico y ajustes avanzados</string>

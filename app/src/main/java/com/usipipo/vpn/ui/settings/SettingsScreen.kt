@@ -36,6 +36,8 @@ fun SettingsScreen(
         Section(SettingsRoute.TrafficBubble, R.drawable.ic_settings_bubble, R.string.settings_traffic_bubble),
         Section(SettingsRoute.Notifications, R.drawable.ic_settings_notifications, R.string.settings_notifications),
         Section(SettingsRoute.Updates, R.drawable.ic_update, R.string.settings_updates),
+        Section(SettingsRoute.Routes, R.drawable.ic_settings_routes, R.string.settings_routes),
+        Section(SettingsRoute.AdBlock, R.drawable.ic_settings_adblock, R.string.settings_adblock),
         Section(SettingsRoute.Backup, R.drawable.ic_settings_backup, R.string.settings_backup),
         Section(SettingsRoute.Storage, R.drawable.ic_settings_storage, R.string.settings_storage),
         Section(SettingsRoute.More, R.drawable.ic_settings_more, R.string.settings_more),

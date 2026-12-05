@@ -54,12 +54,10 @@ import com.usipipo.vpn.ui.settings.SettingsScreen
 import com.usipipo.vpn.ui.settings.SettingsViewModel
 import com.usipipo.vpn.ui.settings.homescreen.HomeScreenSettingsRoute
 import com.usipipo.vpn.ui.settings.homescreen.HomeScreenSettingsViewModel
-import com.usipipo.vpn.ui.settings.routes.RoutesRoute
-import com.usipipo.vpn.ui.settings.routes.RoutesViewModel
 import com.usipipo.vpn.ui.settings.updates.UpdatesRoute
 import com.usipipo.vpn.ui.settings.updates.UpdatesViewModel
-import com.usipipo.vpn.ui.settings.adblock.AdBlockRoute
-import com.usipipo.vpn.ui.settings.adblock.AdBlockViewModel
+import com.usipipo.vpn.ui.settings.more.MoreRoute
+import com.usipipo.vpn.ui.settings.more.MoreViewModel
 import com.usipipo.vpn.ui.settings.storage.StorageRoute
 import com.usipipo.vpn.ui.settings.storage.StorageSizes
 import com.usipipo.vpn.ui.settings.storage.StorageViewModel
@@ -221,8 +219,7 @@ fun UsipipoRoot(
                                         clicked == SettingsRoute.Storage ||
                                         clicked == SettingsRoute.HomeScreen ||
                                         clicked == SettingsRoute.Updates ||
-                                        clicked == SettingsRoute.Routes ||
-                                        clicked == SettingsRoute.AdBlock
+                                        clicked == SettingsRoute.More
                                     ) {
                                         settingsRoute = clicked
                                     }
@@ -268,14 +265,16 @@ fun UsipipoRoot(
                                 viewModel = updatesViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.Routes) {
-                            RoutesRoute(
-                                viewModel = routesViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.AdBlock) {
-                            AdBlockRoute(
-                                viewModel = adBlockViewModel(container),
+                        } else if (route == SettingsRoute.More) {
+                            MoreRoute(
+                                viewModel = moreViewModel(container),
+                                // Portapapeles y chooser de compartir se resuelven dentro de MoreScreen
+                                // con LocalContext; los callbacks se notifican sin efecto extra.
+                                onReportIssue = { },
+                                onInviteFriends = { },
+                                onCopyBtc = { },
+                                onCopyLightning = { },
+                                onAbout = { },
                                 onBack = { settingsRoute = null },
                             )
                         }
@@ -413,17 +412,6 @@ private fun homeScreenSettingsViewModel(container: AppContainer): HomeScreenSett
 )
 
 @Composable
-private fun routesViewModel(container: AppContainer): RoutesViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer { RoutesViewModel(container.appSettings) }
-    },
-)
-
-/**
- * Actualizaciones: la comprobación entra por constructor para que el ViewModel no
- * dependa de Android.
- */
-@Composable
 private fun updatesViewModel(container: AppContainer): UpdatesViewModel = viewModel(
     factory = viewModelFactory {
         initializer {
@@ -438,9 +426,9 @@ private fun updatesViewModel(container: AppContainer): UpdatesViewModel = viewMo
 )
 
 @Composable
-private fun adBlockViewModel(container: AppContainer): AdBlockViewModel = viewModel(
+private fun moreViewModel(container: AppContainer): MoreViewModel = viewModel(
     factory = viewModelFactory {
-        initializer { AdBlockViewModel(container.appSettings) }
+        initializer { MoreViewModel(container.appContext) }
     },
 )
 

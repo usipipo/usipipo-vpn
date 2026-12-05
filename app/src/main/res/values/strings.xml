@@ -270,6 +270,20 @@
     <string name="report_subject">uSipipo VPN – informe de diagnóstico (v%1$s)</string>
     <string name="report_intro">Informe de diagnóstico de uSipipo VPN. Si no ves el adjunto, cuéntame qué pasó y vuelve a intentarlo.</string>
 
+    <!-- Más (sección secundaria de Ajustes) -->
+    <string name="more_title">Más</string>
+    <string name="more_report_issue">Reportar un problema</string>
+    <string name="more_invite_friends">Invitar amigos</string>
+    <string name="more_invite_title">Invitar a un amigo</string>
+    <string name="more_invite_text">Prueba uSipipo VPN: %1$s</string>
+    <string name="more_donate">Donar al proyecto</string>
+    <string name="more_about">Acerca de</string>
+    <string name="donate_btc_address">PENDIENTE: dirección BTC — debe completar el mantenedor</string>
+    <string name="donate_lightning_address">PENDIENTE: dirección Lightning — debe completar el mantenedor</string>
+    <string name="donate_copy">Copiar dirección</string>
+    <string name="donate_copied">Dirección copiada al portapapeles</string>
+    <string name="more_donate_pending">Dirección pendiente de completar</string>
+
     <!-- Estadísticas y detalles -->
     <string name="stat_download">Descarga</string>
     <string name="stat_upload">Subida</string>

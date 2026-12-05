@@ -64,7 +64,11 @@ import com.usipipo.vpn.update.UpdateStatus
 import com.usipipo.vpn.widget.UsipipoTileService
 
 @Composable
-fun DiagnosticsScreen(vm: DiagnosticsViewModel, onCheckUpdates: suspend () -> UpdateStatus) {
+fun DiagnosticsScreen(
+    vm: DiagnosticsViewModel,
+    onCheckUpdates: suspend () -> UpdateStatus,
+    title: String,
+) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }

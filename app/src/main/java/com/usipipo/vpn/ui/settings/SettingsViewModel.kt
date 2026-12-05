@@ -25,7 +25,7 @@ class SettingsViewModel(
     fun summary(route: SettingsRoute): String = when (route) {
         SettingsRoute.Appearance -> "Tema: ${themeLabel()} · ${animationsLabel()} · ${paletteLabel()}"
         SettingsRoute.Security -> "Desactivado"
-        SettingsRoute.HomeScreen -> "—"
+        SettingsRoute.HomeScreen -> if (appSettings.widgetShowCountry) "País: Mostrado" else "País: Oculto",
         SettingsRoute.TrafficBubble -> if (appSettings.bubbleEnabled) "Activada" else "Desactivada"
         SettingsRoute.Notifications -> if (appSettings.notificationsEnabled) "Activadas" else "Desactivadas"
         SettingsRoute.Updates -> if (appSettings.updateAutoCheck) "Activada" else "Desactivada"

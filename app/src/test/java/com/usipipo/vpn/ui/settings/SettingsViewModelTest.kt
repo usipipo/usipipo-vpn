@@ -45,6 +45,18 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `pantalla inicial y panel resume pais mostrado por defecto`() {
+        assertEquals("País: Mostrado", SettingsViewModel(settings).summary(SettingsRoute.HomeScreen))
+    }
+
+    @Test
+    fun `pantalla inicial y panel resume pais oculto`() {
+        settings.widgetShowCountry = false
+
+        assertEquals("País: Oculto", SettingsViewModel(settings).summary(SettingsRoute.HomeScreen))
+    }
+
+    @Test
     fun `rutas sin destinos resume todo por la VPN`() {
         settings.routesMode = "all_except"
         settings.routesEntries = ""

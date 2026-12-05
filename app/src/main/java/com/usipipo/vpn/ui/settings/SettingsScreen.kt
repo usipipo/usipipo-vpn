@@ -18,11 +18,12 @@ import androidx.compose.ui.unit.dp
 import com.usipipo.vpn.R
 import com.usipipo.vpn.ui.components.AppHeader
 import com.usipipo.vpn.ui.settings.components.SettingsRow
+import com.usipipo.vpn.ui.settings.components.SettingsSectionCard
 
 /**
  * Pantalla hub de Ajustes: una fila por sección con el resumen de su valor
- * actual. Las subpantallas de cada sección se activan sección a sección en las
- * fases siguientes.
+ * actual, agrupadas en tarjetas. Las subpantallas de cada sección se activan
+ * sección a sección en las fases correspondientes.
  */
 @Composable
 fun SettingsScreen(
@@ -36,8 +37,6 @@ fun SettingsScreen(
         Section(SettingsRoute.TrafficBubble, R.drawable.ic_settings_bubble, R.string.settings_traffic_bubble),
         Section(SettingsRoute.Notifications, R.drawable.ic_settings_notifications, R.string.settings_notifications),
         Section(SettingsRoute.Updates, R.drawable.ic_update, R.string.settings_updates),
-        Section(SettingsRoute.Routes, R.drawable.ic_settings_routes, R.string.settings_routes),
-        Section(SettingsRoute.AdBlock, R.drawable.ic_settings_adblock, R.string.settings_adblock),
         Section(SettingsRoute.Backup, R.drawable.ic_settings_backup, R.string.settings_backup),
         Section(SettingsRoute.Storage, R.drawable.ic_settings_storage, R.string.settings_storage),
         Section(SettingsRoute.More, R.drawable.ic_settings_more, R.string.settings_more),
@@ -60,12 +59,16 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(sections, key = { it.route }) { section ->
-                SettingsRow(
-                    iconRes = section.iconRes,
-                    title = section.titleRes,
-                    summaryText = viewModel.summary(section.route),
+                SettingsSectionCard(
                     onClick = onSectionClick?.let { callback -> { callback(section.route) } },
-                )
+                ) {
+                    SettingsRow(
+                        iconRes = section.iconRes,
+                        title = section.titleRes,
+                        summaryText = viewModel.summary(section.route),
+                        onClick = onSectionClick?.let { callback -> { callback(section.route) } },
+                    )
+                }
             }
         }
     }

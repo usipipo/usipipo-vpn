@@ -24,7 +24,15 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -54,12 +63,10 @@ import com.usipipo.vpn.ui.settings.SettingsScreen
 import com.usipipo.vpn.ui.settings.SettingsViewModel
 import com.usipipo.vpn.ui.settings.homescreen.HomeScreenSettingsRoute
 import com.usipipo.vpn.ui.settings.homescreen.HomeScreenSettingsViewModel
-import com.usipipo.vpn.ui.settings.routes.RoutesRoute
-import com.usipipo.vpn.ui.settings.routes.RoutesViewModel
 import com.usipipo.vpn.ui.settings.updates.UpdatesRoute
 import com.usipipo.vpn.ui.settings.updates.UpdatesViewModel
-import com.usipipo.vpn.ui.settings.adblock.AdBlockRoute
-import com.usipipo.vpn.ui.settings.adblock.AdBlockViewModel
+import com.usipipo.vpn.ui.settings.more.MoreRoute
+import com.usipipo.vpn.ui.settings.more.MoreViewModel
 import com.usipipo.vpn.ui.settings.storage.StorageRoute
 import com.usipipo.vpn.ui.settings.storage.StorageSizes
 import com.usipipo.vpn.ui.settings.storage.StorageViewModel
@@ -71,6 +78,9 @@ import com.usipipo.vpn.ui.settings.bubble.TrafficBubbleRoute
 import com.usipipo.vpn.ui.settings.bubble.TrafficBubbleViewModel
 import com.usipipo.vpn.ui.settings.notifications.NotificationsRoute
 import com.usipipo.vpn.ui.settings.notifications.NotificationsViewModel
+import com.usipipo.vpn.ui.diagnostics.AboutSection
+import com.usipipo.vpn.ui.diagnostics.DiagnosticsScreen
+import com.usipipo.vpn.ui.diagnostics.DiagnosticsViewModel
 import com.usipipo.vpn.ui.settings.security.SecurityRoute
 import com.usipipo.vpn.ui.settings.security.SecurityViewModel
 import com.usipipo.vpn.ui.details.CountryPingViewModel
@@ -139,6 +149,9 @@ fun UsipipoRoot(
 
     // Subpantalla de Ajustes abierta (null = se está en la lista de secciones).
     var settingsRoute by rememberSaveable { mutableStateOf<SettingsRoute?>(null) }
+
+    // Subpantalla interna de «Más»: Reportar un problema o Acerca de.
+    var moreSub by rememberSaveable { mutableStateOf<MoreSub?>(null) }
 
     BackHandler(enabled = backTarget(tab) != null) {
         backTarget(tab)?.let { tab = it }
@@ -221,8 +234,7 @@ fun UsipipoRoot(
                                         clicked == SettingsRoute.Storage ||
                                         clicked == SettingsRoute.HomeScreen ||
                                         clicked == SettingsRoute.Updates ||
-                                        clicked == SettingsRoute.Routes ||
-                                        clicked == SettingsRoute.AdBlock
+                                        clicked == SettingsRoute.More
                                     ) {
                                         settingsRoute = clicked
                                     }
@@ -268,16 +280,68 @@ fun UsipipoRoot(
                                 viewModel = updatesViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.Routes) {
-                            RoutesRoute(
-                                viewModel = routesViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.AdBlock) {
-                            AdBlockRoute(
-                                viewModel = adBlockViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
+                        } else if (route == SettingsRoute.More) {
+                            when (moreSub) {
+                                null -> MoreRoute(
+                                    viewModel = moreViewModel(container),
+                                    onReportIssue = { moreSub = MoreSub.ReportIssue },
+                                    onInviteFriends = {
+                                        val texto = stringResource(R.string.more_invite_text, "https://github.com/usipipo/usipipo-vpn/releases/latest")
+                                        val intent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, texto)
+                                        }
+                                        try {
+                                            context.startActivity(Intent.createChooser(intent, stringResource(R.string.more_invite_title)))
+                                        } catch (e: Exception) {
+                                            // No hay app para compartir; se ignora silenciosamente.
+                                        }
+                                    },
+                                    onCopyBtc = { },
+                                    onCopyLightning = { },
+                                    onAbout = { moreSub = MoreSub.About },
+                                    onBack = { settingsRoute = null },
+                                )
+                                MoreSub.ReportIssue -> {
+                                    val vm = viewModel(
+                                        factory = viewModelFactory {
+                                            initializer {
+                                                DiagnosticsViewModel(
+                                                    app = container.appContext,
+                                                    settings = container.diagnosticsSettings,
+                                                    tunnelManager = container.tunnelManager,
+                                                    store = container.configStore,
+                                                )
+                                            }
+                                        },
+                                    )
+                                    Column(
+                                        modifier = Modifier.fillMaxSize()
+                                            .padding(WindowInsets.statusBars),
+                                    ) {
+                                        DiagnosticsScreen(
+                                            vm = vm,
+                                            onCheckUpdates = { container.checkForUpdates(force = true) },
+                                            title = stringResource(R.string.more_report_issue),
+                                        )
+                                        BackHandler(enabled = true) { moreSub = null }
+                                    }
+                                }
+                                MoreSub.About -> {
+                                    val snackbar = remember { SnackbarHostState() }
+                                    Column(
+                                        modifier = Modifier.fillMaxSize()
+                                            .padding(WindowInsets.statusBars),
+                                    ) {
+                                        SnackbarHost(snackbar)
+                                        AboutSection(
+                                            onCheckUpdates = { container.checkForUpdates(force = true) },
+                                            snackbar = snackbar,
+                                        )
+                                        BackHandler(enabled = true) { moreSub = null }
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -413,17 +477,6 @@ private fun homeScreenSettingsViewModel(container: AppContainer): HomeScreenSett
 )
 
 @Composable
-private fun routesViewModel(container: AppContainer): RoutesViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer { RoutesViewModel(container.appSettings) }
-    },
-)
-
-/**
- * Actualizaciones: la comprobación entra por constructor para que el ViewModel no
- * dependa de Android.
- */
-@Composable
 private fun updatesViewModel(container: AppContainer): UpdatesViewModel = viewModel(
     factory = viewModelFactory {
         initializer {
@@ -438,9 +491,9 @@ private fun updatesViewModel(container: AppContainer): UpdatesViewModel = viewMo
 )
 
 @Composable
-private fun adBlockViewModel(container: AppContainer): AdBlockViewModel = viewModel(
+private fun moreViewModel(container: AppContainer): MoreViewModel = viewModel(
     factory = viewModelFactory {
-        initializer { AdBlockViewModel(container.appSettings) }
+        initializer { MoreViewModel(container.appContext) }
     },
 )
 
@@ -500,3 +553,9 @@ private fun importViewModel(container: AppContainer): ImportViewModel = viewMode
         initializer { ImportViewModel(container.configImporter, container.configStore) }
     },
 )
+
+/** Subpantalla interna de «Más». */
+private sealed class MoreSub {
+    object ReportIssue : MoreSub()
+    object About : MoreSub()
+}

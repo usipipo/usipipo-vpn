@@ -8,8 +8,8 @@ fun MoreRoute(
     viewModel: MoreViewModel,
     onReportIssue: () -> Unit,
     onInviteFriends: () -> Unit,
-    onCopyBtc: () -> Unit,
-    onCopyLightning: () -> Unit,
+    onCopyBtc: (address: String) -> Unit,
+    onCopyLightning: (address: String) -> Unit,
     onAbout: () -> Unit,
     onBack: () -> Unit,
 ) {

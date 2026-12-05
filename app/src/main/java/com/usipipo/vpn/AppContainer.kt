@@ -178,9 +178,11 @@ class AppContainer(context: Context) {
     /** La versión que ve el sistema; si falta o está mal formada, la de la compilación. */
     val currentVersion: String by lazy { readVersionName() }
 
-    /** Comprobación automática del arranque: la frena el throttle de 24 h del store. */
+    /** Comprobación automática del arranque: solo si el usuario no la desactivó en Ajustes. */
     fun checkForUpdatesOnStartup() {
-        applicationScope.launch { checkForUpdates(force = false) }
+        if (appSettings.updateAutoCheck) {
+            applicationScope.launch { checkForUpdates(force = false) }
+        }
     }
 
     /** Arranca el actualizador del widget y del mosaico (idempotente). */

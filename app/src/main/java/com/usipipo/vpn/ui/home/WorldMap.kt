@@ -1,12 +1,26 @@
 package com.usipipo.vpn.ui.home
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import com.usipipo.vpn.data.geo.ServerLocation
 import com.usipipo.vpn.ui.theme.AtmospherePalette
 import kotlin.math.PI
 import kotlin.math.sin
@@ -108,12 +122,13 @@ internal fun WorldMapLayer(
         modifier = modifier
             .fillMaxSize()
             .drawWithCache {
-                val cell = size.width * MAP_WIDTH_FRACTION / MAP_COLUMNS
+                val metrics = mapMetrics(size.width, size.height)
+                val cell = metrics.cell
                 val radius = cell * 0.17f
                 val mapWidth = cell * MAP_COLUMNS
                 val mapHeight = cell * MAP_ROWS
-                val left = (size.width - mapWidth) / 2f
-                val top = size.height * MAP_VERTICAL_CENTER - mapHeight / 2f
+                val left = metrics.left
+                val top = metrics.top
                 onDrawBehind {
                     for (row in 0 until MAP_ROWS) {
                         for (column in 0 until MAP_COLUMNS) {
@@ -136,5 +151,100 @@ internal fun WorldMapLayer(
             },
     ) {
         // Los puntos se dibujan en el bloque drawWithCache; el lienzo no lleva contenido.
+    }
+}
+
+/** Posición y tamaño de la malla dentro del lienzo; compartido por los puntos y la región iluminada. */
+internal data class MapMetrics(val cell: Float, val left: Float, val top: Float)
+
+internal fun mapMetrics(width: Float, height: Float): MapMetrics {
+    val cell = width * MAP_WIDTH_FRACTION / MAP_COLUMNS
+    val mapHeight = cell * MAP_ROWS
+    return MapMetrics(
+        cell = cell,
+        left = (width - cell * MAP_COLUMNS) / 2f,
+        top = height * MAP_VERTICAL_CENTER - mapHeight / 2f,
+    )
+}
+
+/** Radio de la elipse de cada celda iluminada, en celdas (igual que Windows). */
+private const val LIT_CELL_RADIUS = 0.42f
+
+/** Opacidad de las celdas iluminadas (igual que Windows). */
+private const val LIT_CELL_ALPHA = 0.55f
+
+private const val LIT_FADE_MS = 800
+private const val PIN_PULSE_MS = 1800
+
+/** Radio máximo del pulso del pin, en celdas. */
+private const val PIN_PULSE_MAX_CELLS = 3f
+
+/**
+ * Región del servidor iluminada sobre el mapa, con un pin y un pulso. Se dibuja
+ * encima de [WorldMapLayer] y por detrás del contenido.
+ *
+ * - Con [location] null el fundido lleva la región a cero; la última posición se
+ *   conserva mientras dura el fundido de salida.
+ * - Con [reduceMotion] no hay fundido ni pulso: la región aparece y desaparece de golpe
+ *   y el pin queda fijo.
+ */
+@Composable
+internal fun ServerRegionLayer(
+    location: ServerLocation?,
+    color: Color,
+    reduceMotion: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    var last by remember { mutableStateOf(location) }
+    LaunchedEffect(location) { if (location != null) last = location }
+    val shown = location ?: last
+
+    val lit = remember(shown) {
+        shown?.let { litCells(it.latitude, it.longitude) } ?: emptyList()
+    }
+    val fade by animateFloatAsState(
+        targetValue = if (location != null) 1f else 0f,
+        animationSpec = if (reduceMotion) snap() else tween(LIT_FADE_MS),
+        label = "serverRegionFade",
+    )
+    // El pulso solo corre mientras hay posición y el movimiento está permitido.
+    val pulsing = location != null && !reduceMotion
+    val pulseState = if (pulsing) {
+        rememberInfiniteTransition(label = "serverPin").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(PIN_PULSE_MS, easing = LinearEasing)),
+            label = "serverPinPulse",
+        )
+    } else {
+        null
+    }
+
+    if (shown == null || fade <= 0f) return
+    Canvas(modifier = modifier.fillMaxSize()) {
+        val metrics = mapMetrics(size.width, size.height)
+        val cell = metrics.cell
+        for (c in lit) {
+            drawCircle(
+                color = color.copy(alpha = LIT_CELL_ALPHA * fade),
+                radius = cell * LIT_CELL_RADIUS,
+                center = Offset(
+                    metrics.left + cell * (c.column + 0.5f),
+                    metrics.top + cell * (c.row + 0.5f),
+                ),
+            )
+        }
+        val (px, py) = geoToCell(shown.latitude, shown.longitude)
+        val pin = Offset(metrics.left + cell * px, metrics.top + cell * py)
+        if (pulsing) {
+            val pulse = pulseState?.value ?: 0f
+            drawCircle(
+                color = color.copy(alpha = 0.6f * (1f - pulse) * fade),
+                radius = cell * PIN_PULSE_MAX_CELLS * pulse,
+                center = pin,
+                style = Stroke(width = cell * 0.15f),
+            )
+        }
+        drawCircle(color = color.copy(alpha = fade), radius = cell * 0.45f, center = pin)
     }
 }

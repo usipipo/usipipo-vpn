@@ -40,7 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
@@ -126,6 +128,9 @@ fun ConnectButton(
         Halo(color = container, phase = phase, reduceMotion = reduceMotion)
         if (phase == AtmospherePhase.Drifting && !reduceMotion) {
             ExpandingRing(color = container)
+        }
+        if (phase == AtmospherePhase.Flowing && !reduceMotion) {
+            ConnectionWaves(color = container)
         }
         Surface(
             onClick = {
@@ -229,6 +234,50 @@ private fun Halo(color: Color, phase: AtmospherePhase, reduceMotion: Boolean) {
                 scaleY = scale
             }
             .background(color.copy(alpha = alpha), CircleShape),
+    )
+}
+
+/** Ondas que salen del bot?n mientras el t?nel est? conectado. */
+private const val WAVE_COUNT = 3
+private const val WAVE_PERIOD_MS = 3000
+private val WAVE_START_RADIUS = 84.dp
+private val WAVE_END_RADIUS = 134.dp
+
+/** Avance (0 hasta 1, sin llegar a 1) de la onda [index] de [count], desfasadas por igual. */
+internal fun waveFraction(progress: Float, index: Int, count: Int): Float =
+    (progress + index.toFloat() / count) % 1f
+
+/**
+ * Tres aros que salen del borde del bot?n y se desvanecen (3 s, desfasados 1 s),
+ * como en la versi?n de Windows. Solo con `Flowing` y sin `reduceMotion`. Se dibujan
+ * fuera de los 200 dp del contenedor, que no recorta.
+ */
+@Composable
+private fun ConnectionWaves(color: Color) {
+    val progress = rememberInfiniteTransition(label = "waves").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = WAVE_PERIOD_MS, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "wavesProgress",
+    )
+    Box(
+        modifier = Modifier
+            .size(200.dp)
+            .drawBehind {
+                val start = WAVE_START_RADIUS.toPx()
+                val end = WAVE_END_RADIUS.toPx()
+                repeat(WAVE_COUNT) { index ->
+                    val t = waveFraction(progress.value, index, WAVE_COUNT)
+                    drawCircle(
+                        color = color.copy(alpha = 0.5f * (1f - t)),
+                        radius = start + (end - start) * t,
+                        style = Stroke(width = 2.dp.toPx()),
+                    )
+                }
+            },
     )
 }
 

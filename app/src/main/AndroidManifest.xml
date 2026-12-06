@@ -33,6 +33,12 @@
     -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!--
+      Solo para actualizarse a si misma desde dentro de la app: el usuario debe concederlo
+      en «Instalar apps desconocidas». Sin el, el aviso sigue abriendo la pagina del release.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application
         android:name=".UsipipoApp"
         android:allowBackup="false"
@@ -125,6 +131,14 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Mantiene el tunel WireGuard conectado mientras la app esta en segundo plano" />
         </service>
+
+        <!--
+          Resultado del instalador del sistema al actualizar la app desde dentro. No exportado:
+          lo invoca el sistema por el PendingIntent explicito que crea la propia app.
+        -->
+        <receiver
+            android:name=".update.InstallResultReceiver"
+            android:exported="false" />
 
         <!-- Para adjuntar el informe de diagnóstico al correo. -->
         <provider

@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.usipipo.vpn.data.ConfigStore
 import com.usipipo.vpn.data.ConfigTextReader
+import com.usipipo.vpn.data.geo.ServerLocation
+import com.usipipo.vpn.data.geo.ServerLocator
 import com.usipipo.vpn.diagnostics.AppLog
 import com.usipipo.vpn.domain.SavedConfig
 import com.usipipo.vpn.domain.TunnelState
@@ -14,7 +16,11 @@ import com.usipipo.vpn.tunnel.TunnelManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -37,9 +43,31 @@ class HomeViewModel(
      * el servicio aplica la misma preparación. Sin él no se inyecta nada.
      */
     private val configTextReader: ConfigTextReader? = null,
+    /** Geolocaliza el servidor conectado para iluminar el mapa. Sin él, el mapa no se ilumina. */
+    serverLocator: ServerLocator? = null,
 ) : ViewModel() {
 
     private val message = MutableStateFlow<HomeMessage?>(null)
+
+    private val _serverLocation = MutableStateFlow<ServerLocation?>(null)
+
+    /** Posición del servidor mientras el túnel está conectado; null en cualquier otro caso. */
+    val serverLocation: StateFlow<ServerLocation?> = _serverLocation.asStateFlow()
+
+    init {
+        if (serverLocator != null) {
+            viewModelScope.launch {
+                tunnelManager.state
+                    .map { (it as? TunnelState.Connected)?.configId }
+                    .distinctUntilChanged()
+                    .collectLatest { configId ->
+                        // Al desconectar o cambiar de perfil se cancela la consulta en vuelo.
+                        _serverLocation.value = null
+                        if (configId != null) _serverLocation.value = serverLocator.locate(configId)
+                    }
+            }
+        }
+    }
 
     val uiState: StateFlow<HomeUiState> = combine(
         store.configs,

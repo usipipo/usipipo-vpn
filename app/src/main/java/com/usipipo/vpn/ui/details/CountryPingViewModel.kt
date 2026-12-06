@@ -6,6 +6,7 @@ import com.usipipo.vpn.data.ConfigStore
 import com.usipipo.vpn.data.ConfSummary
 import com.usipipo.vpn.data.geo.CountryRepository
 import com.usipipo.vpn.data.geo.PingRepository
+import com.usipipo.vpn.data.geo.endpointHost
 import com.usipipo.vpn.domain.TunnelState
 import com.usipipo.vpn.tunnel.TunnelManager
 import java.net.InetAddress
@@ -177,16 +178,6 @@ class CountryPingViewModel(
                 null
             }
         }
-    }
-
-    /** Host del endpoint `host:puerto` o `[ipv6]:puerto`. */
-    private fun endpointHost(endpoint: String): String? {
-        val host = if (endpoint.startsWith("[")) {
-            endpoint.substringAfter('[').substringBefore(']')
-        } else {
-            endpoint.substringBefore(':')
-        }
-        return host.trim().takeIf { it.isNotEmpty() }
     }
 
     private suspend fun extractPingTarget(configId: String): String? {

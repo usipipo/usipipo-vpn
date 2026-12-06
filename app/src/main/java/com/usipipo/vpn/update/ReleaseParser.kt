@@ -4,7 +4,8 @@ package com.usipipo.vpn.update
  * Lee un release de GitHub del JSON devuelto por `/repos/{owner}/{repo}/releases/latest`.
  * Es Kotlin puro (sin `org.json`) para poder probarlo en la JVM.
  *
- * Solo lee `tag_name`, `html_url` y `name`; el resto del documento se ignora.
+ * Lee `tag_name`, `html_url`, `name` y, de `assets`, el primer APK (nombre, URL, tamaño y
+ * huella `digest`); el resto del documento se ignora.
  */
 object ReleaseParser {
 
@@ -14,8 +15,39 @@ object ReleaseParser {
         val htmlUrl = root["html_url"] as? String ?: return null
         if (htmlUrl.isBlank()) return null
         val version = Version.parse(tag) ?: return null
-        return ReleaseInfo(version = version, htmlUrl = htmlUrl, name = root["name"] as? String)
+        return ReleaseInfo(
+            version = version,
+            htmlUrl = htmlUrl,
+            name = root["name"] as? String,
+            apk = firstApk(root["assets"]),
+        )
     }
+
+    /** El primer asset cuyo nombre termina en `.apk` y trae URL de descarga. */
+    private fun firstApk(assets: Any?): ApkAsset? =
+        (assets as? List<*>)?.firstNotNullOfOrNull { toApkAsset(it as? Map<*, *>) }
+
+    private fun toApkAsset(asset: Map<*, *>?): ApkAsset? {
+        val name = asset?.get("name") as? String ?: return null
+        if (!name.endsWith(".apk", ignoreCase = true)) return null
+        val url = asset["browser_download_url"] as? String ?: return null
+        if (url.isBlank()) return null
+        return ApkAsset(
+            name = name,
+            url = url,
+            sizeBytes = (asset["size"] as? Double)?.toLong(),
+            sha256 = sha256Of(asset["digest"] as? String),
+        )
+    }
+
+    /** `digest` llega como `sha256:<64 hex>`; cualquier otra cosa se descarta. */
+    private fun sha256Of(digest: String?): String? {
+        val hex = digest?.removePrefix("sha256:")?.takeIf { it != digest } ?: return null
+        val valid = hex.length == SHA256_HEX_LENGTH && hex.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+        return if (valid) hex.lowercase() else null
+    }
+
+    private const val SHA256_HEX_LENGTH = 64
 }
 
 /** Lector mínimo de JSON: objetos, arrays, strings con escapes, números y constantes. */

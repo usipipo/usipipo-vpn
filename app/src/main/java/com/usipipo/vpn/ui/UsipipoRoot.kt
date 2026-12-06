@@ -86,6 +86,8 @@ import com.usipipo.vpn.ui.nav.MainTab
 import com.usipipo.vpn.ui.nav.backTarget
 import com.usipipo.vpn.ui.theme.rememberReduceMotion
 import com.usipipo.vpn.ui.update.UpdateDialog
+import com.usipipo.vpn.update.UpdateFlow
+import com.usipipo.vpn.update.UpdatePhase
 import com.usipipo.vpn.update.UpdateStatus
 import java.io.File
 
@@ -100,6 +102,7 @@ fun UsipipoRoot(
     var tab by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
     var showDetails by rememberSaveable(initialShowDetails) { mutableStateOf(initialShowDetails) }
     val updateStatus by container.updateStatus.collectAsStateWithLifecycle()
+    val updatePhase by UpdateFlow.phase.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // Vive a nivel raiz: la consulta de pais ocurre al conectar, no solo al abrir Detalles.
     val countryPingVm = countryPingViewModel(container)
@@ -332,22 +335,48 @@ fun UsipipoRoot(
         container.notificationsManager.publishUpdateAvailable(aviso.info.version.toString())
     }
 
-    if (available != null && handledUpdate != available.info.version.toString()) {
+    // El diálogo sigue visible mientras haya una actualización en curso (descarga, permiso o
+    // error), aunque el usuario ya lo hubiera cerrado antes.
+    if (available != null && (handledUpdate != available.info.version.toString() || updatePhase != UpdatePhase.Idle)) {
+        val runner = container.updateRunner
         UpdateDialog(
             info = available.info,
-            onDownload = {
-                // Descargar también cierra la ventana: no se pospone la versión (R12 solo
+            phase = updatePhase,
+            onUpdate = { runner.start(available.info) },
+            onBrowser = {
+                // Abrir la página también cierra la ventana: no se pospone la versión (R12 solo
                 // pospone con «Más tarde»), pero al volver del navegador no reaparece.
                 handledUpdate = available.info.version.toString()
+                runner.reset()
                 openRelease(context, available.info.htmlUrl)
             },
             onPostpone = { container.postponeUpdate(available.info.version) },
-            onDismiss = { handledUpdate = available.info.version.toString() },
+            onDismiss = {
+                handledUpdate = available.info.version.toString()
+                runner.reset()
+            },
+            onCancel = runner::cancel,
+            onOpenSettings = {
+                openInstallPermissionSettings(context)
+                // Al volver, el diálogo queda en reposo y basta pulsar «Actualizar» otra vez.
+                runner.reset()
+            },
         )
     }
 }
 
-/** «Descargar»: abre la release en el navegador; la app no instala nada. */
+/** Abre «Instalar apps desconocidas» de uSipipo VPN, la pantalla donde se concede el permiso. */
+private fun openInstallPermissionSettings(context: Context) {
+    try {
+        context.startActivity(
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")),
+        )
+    } catch (e: ActivityNotFoundException) {
+        AppLog.w("Actualizar", "No se pudo abrir el ajuste de instalar apps desconocidas", e)
+    }
+}
+
+/** «Descargar con el navegador»: abre la release en el navegador. */
 private fun openRelease(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -491,6 +520,7 @@ private fun homeViewModel(container: AppContainer): HomeViewModel = viewModel(
                 container.tunnelManager,
                 container.tunnelConnector,
                 container.configTextReader,
+                container.serverLocator,
             )
         }
     },

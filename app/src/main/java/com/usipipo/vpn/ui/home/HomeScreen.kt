@@ -51,6 +51,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.usipipo.vpn.R
+import com.usipipo.vpn.data.geo.ServerLocation
 import com.usipipo.vpn.domain.SavedConfig
 import com.usipipo.vpn.domain.TunnelState
 import com.usipipo.vpn.domain.isActive
@@ -64,6 +65,7 @@ import com.usipipo.vpn.ui.details.StatsUiState
 import com.usipipo.vpn.ui.theme.AtmospherePhase
 import com.usipipo.vpn.ui.theme.LocalAtmosphere
 import com.usipipo.vpn.ui.theme.LocalIsDarkTheme
+import com.usipipo.vpn.ui.theme.LocalStatusColors
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 import com.usipipo.vpn.ui.theme.atmospherePhase
 import com.usipipo.vpn.ui.theme.rememberReduceMotion
@@ -77,6 +79,7 @@ fun HomeScreen(
     onOpenDetails: () -> Unit,
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    val serverLocation by vm.serverLocation.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
 
@@ -107,7 +110,7 @@ fun HomeScreen(
     val phase = atmospherePhase(state.tunnel)
     val selected = state.configs.firstOrNull { it.id == state.selectedId }
 
-    HomeBackground(phase = phase, reduceMotion = reduceMotion) {
+    HomeBackground(phase = phase, reduceMotion = reduceMotion, serverLocation = serverLocation) {
         Scaffold(
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets.statusBars,
@@ -176,6 +179,7 @@ private fun PreviewProfileCardSinPais() {
 private fun HomeBackground(
     phase: AtmospherePhase,
     reduceMotion: Boolean = rememberReduceMotion(),
+    serverLocation: ServerLocation? = null,
     content: @Composable () -> Unit,
 ) {
     val atmosphere = LocalAtmosphere.current.forPhase(phase)
@@ -183,6 +187,11 @@ private fun HomeBackground(
     Box(modifier = Modifier.fillMaxSize()) {
         GradientLayer(top = atmosphere.top, bottom = atmosphere.bottom, reduceMotion = reduceMotion)
         WorldMapLayer(dark = dark)
+        ServerRegionLayer(
+            location = serverLocation,
+            color = LocalStatusColors.current.connected,
+            reduceMotion = reduceMotion,
+        )
         content()
     }
 }

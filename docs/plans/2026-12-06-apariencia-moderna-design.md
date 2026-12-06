@@ -138,8 +138,13 @@ de limpieza de referencias.
   descripción de una línea) + borde de 2dp `primary` cuando está seleccionada (patrón
   "Opaline" de la captura). Se retira el icono de check **solo** de esta fila.
 - Swatches derivados de tokens, sin datos nuevos:
-  `[primary, primaryContainer, surfaceVariant, background, secondary]` — combinación
-  verificada sin colores duplicados en las 8 paletas × 2 modos.
+  `[primary, surfaceVariant, background, secondary, outline]` — combinación verificada sin
+  colores duplicados en las 8 paletas × 2 modos.
+  - Corrección sobre la primera redacción (`[primary, primaryContainer, surfaceVariant,
+    background, secondary]`): en Aqua **claro**, `primaryContainer` y `surfaceVariant` son el
+    mismo cian (`CCF2FD`) por diseño, así que esa fila habría mostrado dos círculos iguales.
+    Se cambia `primaryContainer` por `outline`, que aporta el tono de borde y no repite
+    color en ninguna de las 16 combinaciones de paleta y modo. Los tokens de Aqua no cambian.
 - Descripciones: 8 claves nuevas `appearance_palette_desc_*` en `values/strings.xml`
   (4 nuevos + las 4 existentes, para uniformar el formato). Sin `values-en` en el repo.
 - Los swatches son decorativos (sin `contentDescription`); la etiqueta de la fila basta.
@@ -198,8 +203,9 @@ umbrales: texto 4.5:1, iconos 3:1) para las 4 paletas nuevas × 2 modos:
    pares de §Accesibilidad para las 4 paletas nuevas × 2 modos. Las paletas antiguas
    quedan fuera a propósito: su contraste claro de estado es un fallo preexistente
    documentado, no una regresión de este cambio.
-3. **Nuevo** `MotionTokensTest` (JVM): constantes documentadas y `duration(reduce) == 0`
-   con reduce-motion.
+3. `MotionTokensTest` (JVM): constantes documentadas y `duration(reduce) == 0`
+   con reduce-motion. Se añade al `MotionTest.kt` que ya existe (misma unidad,
+   `ui/theme/Motion.kt`): un archivo de test nuevo no aporta nada.
 4. Previews claro/oscuro de `AppearanceScreen` y de la barra con la paleta nueva.
 
 ## Archivos a modificar

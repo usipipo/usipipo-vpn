@@ -62,6 +62,7 @@ import com.usipipo.vpn.ui.settings.updates.UpdatesRoute
 import com.usipipo.vpn.ui.settings.updates.UpdatesViewModel
 import com.usipipo.vpn.ui.settings.adblock.AdBlockRoute
 import com.usipipo.vpn.ui.settings.adblock.AdBlockViewModel
+import com.usipipo.vpn.ui.settings.about.AboutScreen
 import com.usipipo.vpn.ui.settings.storage.StorageRoute
 import com.usipipo.vpn.ui.settings.storage.StorageSizes
 import com.usipipo.vpn.ui.settings.storage.StorageViewModel
@@ -149,6 +150,7 @@ fun UsipipoRoot(
     BackHandler(enabled = settingsRoute != null) { settingsRoute = null }
 
     val reduceMotion = rememberReduceMotion()
+    val noBrowser = context.getString(R.string.err_no_browser)
 
     Box(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
@@ -238,10 +240,22 @@ fun UsipipoRoot(
                                         clicked == SettingsRoute.HomeScreen ||
                                         clicked == SettingsRoute.Updates ||
                                         clicked == SettingsRoute.Routes ||
-                                        clicked == SettingsRoute.AdBlock
+                                        clicked == SettingsRoute.AdBlock ||
+                                        clicked == SettingsRoute.About
                                     ) {
                                         settingsRoute = clicked
                                     }
+                                },
+                                version = container.currentVersion,
+                                onReportProblem = {
+                                    openExternalLink(
+                                        context,
+                                        context.getString(R.string.link_telegram_group),
+                                        noBrowser,
+                                    )
+                                },
+                                onInviteFriends = {
+                                    shareApp(context, context.getString(R.string.settings_more_invite_message))
                                 },
                             )
                         } else if (route == SettingsRoute.Appearance) {
@@ -292,6 +306,39 @@ fun UsipipoRoot(
                         } else if (route == SettingsRoute.AdBlock) {
                             AdBlockRoute(
                                 viewModel = adBlockViewModel(container),
+                                onBack = { settingsRoute = null },
+                            )
+                        } else if (route == SettingsRoute.About) {
+                            AboutScreen(
+                                version = container.currentVersion,
+                                onOpenCompany = {
+                                    openExternalLink(
+                                        context,
+                                        context.getString(R.string.link_github_profile),
+                                        noBrowser,
+                                    )
+                                },
+                                onOpenRate = {
+                                    openExternalLink(
+                                        context,
+                                        context.getString(R.string.link_github_repo),
+                                        noBrowser,
+                                    )
+                                },
+                                onOpenTelegramGroup = {
+                                    openExternalLink(
+                                        context,
+                                        context.getString(R.string.link_telegram_group),
+                                        noBrowser,
+                                    )
+                                },
+                                onOpenTelegramChannel = {
+                                    openExternalLink(
+                                        context,
+                                        context.getString(R.string.link_telegram_channel),
+                                        noBrowser,
+                                    )
+                                },
                                 onBack = { settingsRoute = null },
                             )
                         }
@@ -353,6 +400,19 @@ private fun openRelease(context: Context, url: String) {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (e: ActivityNotFoundException) {
         AppLog.w("Actualizar", context.getString(R.string.update_no_browser))
+    }
+}
+
+/** «Invitar amigos»: comparte el enlace de la última release por cualquier app del sistema. */
+private fun shareApp(context: Context, message: String) {
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, message)
+    }
+    try {
+        context.startActivity(Intent.createChooser(intent, null))
+    } catch (e: ActivityNotFoundException) {
+        AppLog.w("Más", "No se encontró ninguna app para compartir el enlace")
     }
 }
 

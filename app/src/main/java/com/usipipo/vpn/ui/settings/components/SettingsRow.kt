@@ -84,8 +84,10 @@ fun SettingsRow(
         }
         if (accion != null) {
             Icon(
-                painter = painterResource(R.drawable.ic_arrow_right),
-                contentDescription = null,
+                painter = painterResource(
+                    if (external) R.drawable.ic_external else R.drawable.ic_arrow_right,
+                ),
+                contentDescription = if (external) stringResource(R.string.cd_external_link) else null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

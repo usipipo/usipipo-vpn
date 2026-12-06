@@ -13,6 +13,7 @@
     <img src="https://img.shields.io/badge/kotlin-2.3.21-7F52FF" alt="Kotlin 2.3.21">
     <img src="https://img.shields.io/badge/jetpack%20compose-2026.08-3DDC84" alt="Jetpack Compose">
     <img src="https://img.shields.io/badge/wireguard-tunnel-1.0.20251231-88171A" alt="WireGuard tunnel">
+    <img src="https://img.shields.io/badge/license-MIT-2563EB" alt="Licencia MIT">
   </p>
 </div>
 
@@ -32,19 +33,6 @@ No hay cuenta, ni servidor de control, ni telemetría. La app habla con tu VPS y
 pides, con `IPinfo Lite` (y con `ipwho.is` como respaldo) para geolocalizar el endpoint. Desde la
 **v0.5.0** también puedes conectar y desconectar **sin abrir la app**: con el widget de la pantalla
 de inicio o con el mosaico del panel de ajustes rápidos.
-
-### Capturas
-
-<p align="center">
-  <img src="docs/design/Screenshot_2026-10-21-05-22-04-969_com.miui.gallery.jpg" width="185" alt="Pantalla de Inicio conectada, con el estado, el perfil activo y las estadísticas de descarga y subida">
-  <img src="docs/design/Screenshot_2026-10-21-05-22-24-600_com.miui.gallery.jpg" width="185" alt="Configuraciones con la lista de perfiles y la pestaña de favoritos">
-  <img src="docs/design/Screenshot_2026-10-21-05-22-39-673_com.miui.gallery.jpg" width="185" alt="Importar configuración por QR o por archivo">
-  <img src="docs/design/Screenshot_2026-10-21-05-23-03-578_com.miui.gallery.jpg" width="185" alt="Diagnóstico con el registro del túnel y el envío del informe por correo">
-  <img src="docs/design/Screenshot_2026-10-21-05-23-33-313_com.miui.gallery.jpg" width="185" alt="Detalles del perfil con la gráfica, el ping y el botón de desconectar">
-</p>
-
-<p align="center"><sub>Mockup aprobado del proyecto (<code>docs/plans/2026-10-18-usipipo-vpn-mockup-design.md</code>).
-El botón «Pegar configuración» del mockup todavía no está implementado: hoy se importa por QR o por archivo.</sub></p>
 
 ## Funcionalidades
 
@@ -128,9 +116,10 @@ La CI ejecuta además una build de release **sin firmar** para validar que R8 no
 
 ## Releases
 
-- **Última versión:** [v0.8.0](https://github.com/usipipo/usipipo-vpn/releases/tag/v0.8.0) — Ajustes
-  completo con seguridad, notificaciones, burbuja de tráfico, copia de seguridad cifrada,
-  almacenamiento, túnel dividido por rutas y bloqueo de anuncios por DNS.
+- **Última versión:** [v0.8.4](https://github.com/usipipo/usipipo-vpn/releases/tag/v0.8.4) —
+  paleta Aqua, ajustes de interfaz y animaciones respetuosas con «reducir movimiento», mapa con la
+  región del servidor conectada iluminada, ondas alrededor del botón de conectar, actualización
+  dentro de la app (descarga, verificación e instalación del APK) y el grupo **Más → Acerca de**.
 - **La versión nunca se escribe a mano**: `scripts/next-version.sh` la deriva de las etiquetas y de
   los commits convencionales. Las reglas están en la cabecera del script y las prueba
   `scripts/next-version.test.sh`.
@@ -138,22 +127,10 @@ La CI ejecuta además una build de release **sin firmar** para validar que R8 no
   con `apksigner` **antes** de publicarse. Nunca se distribuye una APK sin firmar.
 - **Para publicar:** *Actions → Release firmada → Run workflow*. El workflow calcula la versión,
   compila, firma, etiqueta y publica.
-- **Para probar en un dispositivo real** antes de la siguiente versión, hay una
-  [matriz manual de 12 bloques](docs/plans/2026-10-26-widget-beta-checklist.md) (presentación,
-  tamaños, conexión, permiso de VPN, perfiles ausentes, perfil ilegible, muerte del proceso, cierre
-  externo, arranque, temas, mosaico por versión de Android y consumo en reposo).
-
-## Documentación
-
-| Documento | Para qué |
-|---|---|
-| [`docs/plans/2026-10-23-usipipo-vpn-widget-design.md`](docs/plans/2026-10-23-usipipo-vpn-widget-design.md) | Spec del widget y el mosaico |
-| [`docs/plans/2026-10-18-usipipo-vpn-mockup-design.md`](docs/plans/2026-10-18-usipipo-vpn-mockup-design.md) | Mockup aprobado de la interfaz |
-| [`docs/plans/2026-10-11-usipipo-vpn-diagnostico-design.md`](docs/plans/2026-10-11-usipipo-vpn-diagnostico-design.md) | Diagnóstico y ajustes avanzados |
-| [`docs/superpowers/specs/2026-10-11-release-firmado-y-actualizacion-design.md`](docs/superpowers/specs/2026-10-11-release-firmado-y-actualizacion-design.md) | Release firmada y actualizaciones |
-| [`AGENTS.md`](AGENTS.md) | Mapa del repositorio para agentes |
-| [`CODING_STANDARDS.md`](CODING_STANDARDS.md) | Estándares de Kotlin y Compose |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Ramas, commits, CI y pull requests |
+- **Para probar en un dispositivo real** antes de la siguiente versión se recorre una matriz manual
+  de 12 bloques: presentación, tamaños, conexión, permiso de VPN, perfiles ausentes, perfil
+  ilegible, muerte del proceso, cierre externo, arranque, temas, mosaico por versión de Android y
+  consumo en reposo.
 
 ## Contribuir
 
@@ -168,12 +145,16 @@ El detalle está en [`CONTRIBUTING.md`](CONTRIBUTING.md) y los estándares de c�
 
 ## Licencia
 
-Este repositorio **todavía no incluye un fichero de licencia**. Hasta que se añada, el código es de
-uso interno del proyecto uSipipo: no lo redistribuyas ni lo comercialices sin hablar antes con
-soporte.
+**MIT** — el texto completo está en [`LICENSE`](LICENSE).
+
+En resumen: puedes usar, copiar, modificar y distribuir el código, incluso en proyectos comerciales,
+siempre que conserves el aviso de copyright y la licencia. El software se entrega tal cual, sin
+garantía.
 
 ## Soporte
 
+- **Grupo de Telegram** (comunidad y soporte): <https://t.me/+t28vyVJSV304Yjgx>
+- **Canal de Telegram** (novedades y avisos): <https://t.me/uSipipo>
 - Problemas o ideas: [issues del repositorio](https://github.com/usipipo/usipipo-vpn/issues).
 - Informe de diagnóstico desde dentro de la app: **Diagnóstico → Enviar por correo**, que adjunta el
   registro con los secretos ya tapados a `usipipo@gmail.com`.

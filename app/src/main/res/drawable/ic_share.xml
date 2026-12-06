@@ -18,15 +18,18 @@
         android:pathData="M7.5,12 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.75"
+        android:strokeLineCap="round"
         android:fillColor="#00000000" />
     <path
         android:pathData="M16.5,7.2 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.75"
+        android:strokeLineCap="round"
         android:fillColor="#00000000" />
     <path
         android:pathData="M16.5,16.8 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.75"
+        android:strokeLineCap="round"
         android:fillColor="#00000000" />
 </vector>

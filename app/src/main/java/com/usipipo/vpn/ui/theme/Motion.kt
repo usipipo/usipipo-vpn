@@ -63,3 +63,30 @@ fun effectiveReduceMotion(animationsEnabled: Boolean, systemReducesMotion: Boole
 @Composable
 fun rememberEffectiveReduceMotion(animationsEnabled: Boolean): Boolean =
     effectiveReduceMotion(animationsEnabled, rememberReduceMotion())
+
+/**
+ * Tiempos y resortes del movimiento de la app.
+ *
+ * Un solo sitio decide cuánto dura cada transición: las duraciones en línea se
+ * toleran en el código viejo, pero el código nuevo usa estas constantes.
+ */
+object MotionTokens {
+    /** Transiciones cortas: iconos que cambian de estado. */
+    const val FAST = 150
+
+    /** Transiciones normales: colores y Crossfade. */
+    const val NORMAL = 300
+
+    /** Transiciones largas: entrances de pantalla. */
+    const val SLOW = 500
+
+    /** Rebote del pop: damping bajo = rebote visible, sin ser un muelle. */
+    const val POP_DAMPING_RATIO = 0.5f
+
+    /** Rigidez del pop: más alta, más rápido. */
+    const val POP_STIFFNESS = 400f
+
+    /** Duración efectiva: cero si el movimiento está reducido. */
+    fun duration(baseMillis: Int, reduceMotion: Boolean): Int =
+        if (reduceMotion) 0 else baseMillis
+}

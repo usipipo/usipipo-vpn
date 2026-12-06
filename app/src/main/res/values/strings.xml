@@ -56,7 +56,16 @@
     <string name="homescreen_shortcuts">Accesos directos del sistema</string>
     <string name="homescreen_shortcuts_summary">Atajos del sistema para añadir el widget y el mosaico.</string>
     <string name="homescreen_open_quick_settings">Abrir panel de Ajustes rápidos</string>
+
+    <!-- Más -->
     <string name="settings_more">Más</string>
+    <string name="settings_more_report">Reportar un problema</string>
+    <string name="settings_more_report_summary">En nuestro grupo de Telegram</string>
+    <string name="settings_more_invite">Invitar amigos</string>
+    <string name="settings_more_invite_message">Te invito a uSipipo VPN: gestor de túneles WireGuard para Android. Descarga la última versión en https://github.com/usipipo/usipipo-vpn/releases/latest</string>
+    <string name="settings_more_donate">Donar al proyecto</string>
+    <string name="settings_more_donate_summary">Próximamente</string>
+    <string name="cd_external_link">Abrir enlace externo</string>
 
     <!-- Seguridad -->
     <string name="security_title">Seguridad</string>
@@ -196,6 +205,38 @@
     <string name="support_email">usipipo@gmail.com</string>
     <string name="send_email">Escribir a soporte</string>
     <string name="about_geo_attribution">Geolocalización por IPinfo (respaldo: ipwho.is)</string>
+    <string name="about_intro">Administra tus túneles WireGuard y ten tus conexiones a la mano: perfiles, estado, velocidad y país, desde un solo lugar.</string>
+    <string name="about_created_by">Creado por</string>
+    <string name="about_company">uSipipo</string>
+    <string name="about_company_reserved">© 2026 Todos los derechos reservados</string>
+    <string name="about_rate">Valorar a uSipipo</string>
+    <string name="about_rate_summary">Déjanos una estrella en GitHub</string>
+    <string name="about_community">Comunidad</string>
+    <string name="about_telegram_group">Grupo de Telegram</string>
+    <string name="about_telegram_group_summary">Grupo de la comunidad y soporte</string>
+    <string name="about_telegram_channel">Canal de Telegram</string>
+    <string name="about_telegram_channel_summary">Novedades y avisos</string>
+    <string name="about_legal">Legal</string>
+    <string name="about_legal_security">Seguridad</string>
+    <string name="about_legal_terms">Términos y condiciones</string>
+    <string name="about_legal_privacy">Privacidad</string>
+    <string name="about_legal_security_text">uSipipo VPN guarda toda tu información en tu propio dispositivo, protegida con cifrado. Las claves y configuraciones WireGuard nunca salen del teléfono: la app no tiene servidores propios ni envía tus datos a terceros.\n\nPuedes añadir una segunda barrera con el desbloqueo biométrico opcional y decidir qué apps quedan fuera del túnel. Los permisos que usa la app son los mínimos necesarios: VPN, cámara para leer códigos QR, notificaciones y superposición para la burbuja de tráfico.\n\nEl registro de diagnóstico se guarda solo en el dispositivo y puedes borrarlo cuando quieras desde Ajustes › Almacenamiento.</string>
+    <string name="about_legal_terms_text">Al usar uSipipo VPN aceptas hacerlo de forma lícita y conforme a las leyes de tu país. La app es una herramienta para administrar túneles WireGuard: el uso que hagas de la conexión y su cumplimiento legal son responsabilidad tuya, no nuestra.\n\nLa app se ofrece «tal cual», sin garantía de disponibilidad ininterrumpida. No nos hacemos responsables de daños derivados del uso de la app ni del servicio de tu operador.\n\nLas marcas y nombres de terceros que puedan mencionarse pertenecen a sus respectivos dueños.\n\nPodemos actualizar estos términos; la versión vigente será siempre la que encuentres dentro de la app.</string>
+    <string name="about_legal_privacy_text">uSipipo VPN no recopila datos personales. No hay cuentas de usuario, ni analíticas, ni identificadores de publicidad, y nada de lo que configuras sale de tu dispositivo salvo que tú lo exportes.\n\nPara funcionar, la app contacta dos servicios externos: IPinfo (con ipwho.is como respaldo) para mostrar el país del servidor en Detalles, y la API de GitHub para comprobar si hay versiones nuevas. En esas consultas solo se envían los datos imprescindibles, sin asociarlos a ninguna identidad.\n\nLas copias de seguridad se generan con cifrado protegido por contraseña y se guardan donde tú elijas.\n\nPara cualquier duda sobre privacidad puedes escribir a soporte (usipipo@gmail.com).</string>
+
+    <!-- Pie de Ajustes -->
+    <string name="about_copyright_line">© 2026 </string>
+    <string name="about_team" translatable="false">uSipipo Team</string>
+    <string name="settings_footer_tagline">Gestor de túneles WireGuard. Tu privacidad está protegida.</string>
+    <string name="err_no_browser">No se encontró un navegador para abrir el enlace</string>
+
+    <!-- Enlaces (datos, no texto traducible) -->
+    <string name="link_telegram_group" translatable="false">https://t.me/+t28vyVJSV304Yjgx</string>
+    <string name="link_telegram_channel" translatable="false">https://t.me/uSipipo</string>
+    <string name="link_github_profile" translatable="false">https://github.com/usipipo</string>
+    <string name="link_github_team" translatable="false">https://github.com/uSipipo-Team</string>
+    <string name="link_github_repo" translatable="false">https://github.com/usipipo/usipipo-vpn</string>
+    <string name="link_github_releases" translatable="false">https://github.com/usipipo/usipipo-vpn/releases/latest</string>
 
     <!-- Accesibilidad -->
     <string name="cd_back">Atrás</string>

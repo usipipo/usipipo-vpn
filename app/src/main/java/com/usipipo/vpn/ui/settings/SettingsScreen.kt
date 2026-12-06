@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.usipipo.vpn.R
 import com.usipipo.vpn.ui.components.AppHeader
 import com.usipipo.vpn.ui.components.UsipipoCard
+import com.usipipo.vpn.ui.settings.components.SettingsFooter
 import com.usipipo.vpn.ui.settings.components.SettingsRow
 
 /**
@@ -33,6 +34,9 @@ import com.usipipo.vpn.ui.settings.components.SettingsRow
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onSectionClick: ((SettingsRoute) -> Unit)? = null,
+    version: String,
+    onReportProblem: () -> Unit,
+    onInviteFriends: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -54,7 +58,7 @@ fun SettingsScreen(
             contentPadding = PaddingValues(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            items(GROUPS, key = { it.titleRes }) { group ->
+            items(GROUPS + masGroup(onReportProblem, onInviteFriends), key = { it.titleRes }) { group ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = stringResource(group.titleRes),
@@ -70,33 +74,46 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.outline,
                                 )
                             }
+                            val ruta = section.route
                             SettingsRow(
                                 iconRes = section.iconRes,
                                 title = section.titleRes,
-                                summaryText = viewModel.summary(section.route),
-                                onClick = onSectionClick?.let { callback -> { callback(section.route) } },
+                                summaryText = ruta?.let { viewModel.summary(it) }
+                                    ?: section.summaryRes?.let { stringResource(it) },
+                                onClick = section.action
+                                    ?: ruta?.let { route ->
+                                        { onSectionClick?.invoke(route) }
+                                    },
+                                // En «Más» cada fila lleva su propio icono final: enlace
+                                // externo, flecha de navegación o nada.
+                                external = section.route == null && section.summaryRes != null,
                                 modifier = Modifier.padding(horizontal = 16.dp),
                             )
                         }
                     }
                 }
             }
+            item {
+                SettingsFooter(version = version)
+            }
         }
     }
 }
 
-private data class Section(
-    val route: SettingsRoute,
+internal data class Section(
+    val route: SettingsRoute? = null,
     @DrawableRes val iconRes: Int,
     @StringRes val titleRes: Int,
+    @StringRes val summaryRes: Int? = null,
+    val action: (() -> Unit)? = null,
 )
 
-private data class Group(
+internal data class Group(
     @StringRes val titleRes: Int,
     val sections: List<Section>,
 )
 
-private val GROUPS = listOf(
+internal val GROUPS = listOf(
     Group(
         R.string.settings_group_personalization,
         listOf(
@@ -120,7 +137,37 @@ private val GROUPS = listOf(
             Section(SettingsRoute.Updates, R.drawable.ic_update, R.string.settings_updates),
             Section(SettingsRoute.Backup, R.drawable.ic_settings_backup, R.string.settings_backup),
             Section(SettingsRoute.Storage, R.drawable.ic_settings_storage, R.string.settings_storage),
-            Section(SettingsRoute.More, R.drawable.ic_settings_more, R.string.settings_more),
+        ),
+    ),
+)
+
+/**
+ * Grupo «Más»: acciones directas (Telegram, compartir) más la pantalla Acerca de.
+ * Donar queda sin acción hasta que exista una forma de donar definida.
+ */
+internal fun masGroup(onReportProblem: () -> Unit, onInviteFriends: () -> Unit) = Group(
+    R.string.settings_more,
+    listOf(
+        Section(
+            iconRes = R.drawable.ic_report,
+            titleRes = R.string.settings_more_report,
+            summaryRes = R.string.settings_more_report_summary,
+            action = onReportProblem,
+        ),
+        Section(
+            iconRes = R.drawable.ic_share,
+            titleRes = R.string.settings_more_invite,
+            action = onInviteFriends,
+        ),
+        Section(
+            iconRes = R.drawable.ic_volunteer,
+            titleRes = R.string.settings_more_donate,
+            summaryRes = R.string.settings_more_donate_summary,
+        ),
+        Section(
+            route = SettingsRoute.About,
+            iconRes = R.drawable.ic_info,
+            titleRes = R.string.about_title,
         ),
     ),
 )

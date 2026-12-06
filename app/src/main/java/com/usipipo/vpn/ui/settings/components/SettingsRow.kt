@@ -29,12 +29,14 @@ import com.usipipo.vpn.R
 /**
  * Fila del hub de Ajustes: icono, título, resumen del valor actual y chevron de
  * navegación opcional. Cuando no hay `onClick` es una fila de solo lectura.
+ * Con `external` el chevron pasa a icono de enlace externo, con su descripción.
  */
 @Composable
 fun SettingsRow(
     @DrawableRes iconRes: Int,
     @StringRes title: Int,
     summaryText: String? = null,
+    external: Boolean = false,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {

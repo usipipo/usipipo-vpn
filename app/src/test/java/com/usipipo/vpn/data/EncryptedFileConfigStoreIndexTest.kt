@@ -1,5 +1,6 @@
 package com.usipipo.vpn.data
 
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,7 +19,7 @@ class EncryptedFileConfigStoreIndexTest {
     val tmp = TemporaryFolder()
 
     @Test
-    fun `al reabrir se recuperan los perfiles guardados`() {
+    fun `al reabrir se recuperan los perfiles guardados`() = runTest {
         val dir = tmp.newFolder("configs")
         val store = EncryptedFileConfigStore(dir, IdentityCrypto())
         store.add("Casa", "contenido").getOrThrow()

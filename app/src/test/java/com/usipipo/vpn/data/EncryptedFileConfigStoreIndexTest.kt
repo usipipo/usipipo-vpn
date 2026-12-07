@@ -32,7 +32,6 @@ class EncryptedFileConfigStoreIndexTest {
     @Test
     fun `un perfil sin archivo se descarta al reabrir`() {
         val dir = tmp.newFolder("configs")
-        File(dir, "abc.enc").writeBytes(byteArrayOf(1))
         File(dir, "index.json").writeText("""{"configs":[{"id":"abc","name":"Casa"}]}""")
 
         val store = EncryptedFileConfigStore(dir, IdentityCrypto())

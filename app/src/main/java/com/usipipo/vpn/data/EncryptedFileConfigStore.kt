@@ -44,6 +44,9 @@ class EncryptedFileConfigStore(
         mutex.withLock {
             withContext(Dispatchers.IO) {
                 val clean = name.trim()
+                if (clean.isEmpty()) {
+                    return@withContext Result.failure<SavedConfig>(IllegalArgumentException("Nombre vacío"))
+                }
                 if (_configs.value.any { it.name.equals(clean, ignoreCase = true) }) {
                     return@withContext Result.failure<SavedConfig>(DuplicateNameException())
                 }
@@ -95,16 +98,32 @@ class EncryptedFileConfigStore(
 
     private fun loadIndex() {
         if (!indexFile.exists()) return
+        var limpio = false
         runCatching {
             val root = JSONObject(indexFile.readText())
             val array = root.optJSONArray(KEY_CONFIGS) ?: JSONArray()
             // Un perfil ilegible no debe invalidar el resto del indice.
-            val loaded = (0 until array.length()).mapNotNull { i ->
+            val leidos = (0 until array.length()).mapNotNull { i ->
                 runCatching { array.getJSONObject(i).toSavedConfig() }.getOrNull()
-            }.filter { fileFor(it.id).exists() }
-            _configs.value = loaded
-            _lastUsedId.value = root.optString(KEY_LAST_USED).takeIf { id -> loaded.any { it.id == id } }
+            }
+            // Invariantes: nombre no vacío, nombre único y archivo cifrado presente.
+            val validos = leidos.filter { it.name.isNotBlank() && fileFor(it.id).exists() }
+            val unicos = mutableListOf<SavedConfig>()
+            validos.forEach { cfg ->
+                if (unicos.none { it.name.equals(cfg.name, ignoreCase = true) }) unicos.add(cfg)
+            }
+            limpio = unicos.size != leidos.size
+            _configs.value = unicos
+            _lastUsedId.value = root.optString(KEY_LAST_USED).takeIf { id -> unicos.any { it.id == id } }
+            // Un .enc sin entrada en el indice es basura: no tiene nombre con el que mostrarlo.
+            dir.listFiles { f -> f.name.endsWith(".enc") }?.forEach { f ->
+                if (unicos.none { it.id == f.name.removeSuffix(".enc") }) {
+                    f.delete()
+                    limpio = true
+                }
+            }
         }.onFailure { AppLog.e("Almacen", "No se pudo leer el índice de configuraciones", it) }
+        if (limpio) runCatching { persistIndex() }
     }
 
     /**

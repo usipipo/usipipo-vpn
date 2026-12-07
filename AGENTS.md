@@ -59,6 +59,8 @@ Regla de co-locación: cada pantalla vive en su propio paquete bajo `ui/` con su
 
 | Pointer | Qué contiene | Cuando usarlo |
 |---------|-------------|---------------|
+| `CONTEXT.md` | Vocabulario del dominio (SavedConfig, TunnelState, PaletteVariant, SettingsRoute…) y relaciones entre conceptos | Antes de nombrar algo nuevo, para usar el término que ya existe y no inventar sinónimos |
+| `docs/adr/` | Decisiones de arquitectura ya tomadas, con sus alternativas descartadas | Antes de proponer un refactor o una dependencia: puede que ya esté decidido |
 | `CODING_STANDARDS.md` | Estándares de código Kotlin + Compose, reglas de nombrado, imports, Compose | Cada vez que escribas o modifies código Kotlin |
 | `CONTRIBUTING.md` | Flujo de ramas, commits, CI, revisión de pull requests | Antes de abrir una PR o crear una rama |
 | `docs/plans/` | Planes de implementación por fase (mockup design, fase 1, fase 2…) | Al iniciar una nueva fase o tarea |
@@ -78,3 +80,4 @@ Regla de co-locación: cada pantalla vive en su propio paquete bajo `ui/` con su
 - [ ] Cada agente nuevo puede entender qué hace la app y dónde vive cada cosa en 5 minutos
 - [ ] Cada cambio de código puede verificarse contra `CODING_STANDARDS.md`
 - [ ] Cada contribución puede seguirse contra `CONTRIBUTING.md`
+- [ ] Cada término nuevo de dominio se nombra con el vocabulario de `CONTEXT.md`, y cada decisión de arquitectura nueva se registra como ADR

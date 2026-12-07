@@ -13,7 +13,7 @@ import com.usipipo.vpn.AppContainer
  * ViewModel se crea en la raíz y de ahí se pasa a quien lo use.
  */
 @Composable
-fun countryPingViewModel(container: AppContainer): CountryPingViewModel = viewModel(
+fun countryPingViewModel(container: AppContainer): CountryPingViewModel = viewModel<CountryPingViewModel>(
     factory = viewModelFactory {
         initializer {
             CountryPingViewModel(

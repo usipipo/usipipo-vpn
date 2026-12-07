@@ -27,13 +27,13 @@ import com.usipipo.vpn.ui.settings.components.SettingsRow
 
 /**
  * Pantalla hub de Ajustes: las secciones van agrupadas en tarjetas con un encabezado por
- * grupo, y cada fila muestra el resumen de su valor actual. Las subpantallas de cada
- * sección se activan sección a sección en las fases siguientes.
+ * grupo, y cada fila muestra el resumen de su valor actual. Las secciones y su orden
+ * salen del [SettingsCatalog]; aquí solo se pintan.
  */
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
-    onSectionClick: ((SettingsRoute) -> Unit)? = null,
+    onSectionClick: (SettingsRoute) -> Unit,
     version: String,
     onReportProblem: () -> Unit,
     onInviteFriends: () -> Unit,
@@ -58,7 +58,7 @@ fun SettingsScreen(
             contentPadding = PaddingValues(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            items(GROUPS + masGroup(onReportProblem, onInviteFriends), key = { it.titleRes }) { group ->
+            items(SETTINGS_GROUPS + masGroup(onReportProblem, onInviteFriends), key = { it.titleRes }) { group ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = stringResource(group.titleRes),
@@ -67,26 +67,40 @@ fun SettingsScreen(
                         modifier = Modifier.padding(start = 4.dp),
                     )
                     UsipipoCard(modifier = Modifier.fillMaxWidth()) {
-                        group.sections.forEachIndexed { index, section ->
+                        val filas = mutableListOf<HubRow>()
+                        // Las acciones van antes que las secciones: en «Más» eso deja
+                        // «Acerca de» al final de la tarjeta, como estaba.
+                        group.actions.forEach { accion ->
+                            filas += HubRow(
+                                iconRes = accion.iconRes,
+                                titleRes = accion.titleRes,
+                                summaryText = accion.summaryRes?.let { stringResource(it) },
+                                external = accion.summaryRes != null,
+                                onClick = accion.action,
+                            )
+                        }
+                        group.entries.forEach { entrada ->
+                            filas += HubRow(
+                                iconRes = entrada.iconRes,
+                                titleRes = entrada.titleRes,
+                                summaryText = viewModel.summary(entrada.route),
+                                external = false,
+                                onClick = { onSectionClick(entrada.route) },
+                            )
+                        }
+                        filas.forEachIndexed { index, fila ->
                             if (index > 0) {
                                 HorizontalDivider(
                                     modifier = Modifier.padding(horizontal = 16.dp),
                                     color = MaterialTheme.colorScheme.outline,
                                 )
                             }
-                            val ruta = section.route
                             SettingsRow(
-                                iconRes = section.iconRes,
-                                title = section.titleRes,
-                                summaryText = ruta?.let { viewModel.summary(it) }
-                                    ?: section.summaryRes?.let { stringResource(it) },
-                                onClick = section.action
-                                    ?: ruta?.let { route ->
-                                        { onSectionClick?.invoke(route) }
-                                    },
-                                // En «Más» cada fila lleva su propio icono final: enlace
-                                // externo, flecha de navegación o nada.
-                                external = section.route == null && section.summaryRes != null,
+                                iconRes = fila.iconRes,
+                                title = fila.titleRes,
+                                summaryText = fila.summaryText,
+                                external = fila.external,
+                                onClick = fila.onClick,
                                 modifier = Modifier.padding(horizontal = 16.dp),
                             )
                         }
@@ -100,74 +114,11 @@ fun SettingsScreen(
     }
 }
 
-internal data class Section(
-    val route: SettingsRoute? = null,
+/** Fila ya resuelta: el texto y el destino, listos para pintar. */
+private data class HubRow(
     @DrawableRes val iconRes: Int,
     @StringRes val titleRes: Int,
-    @StringRes val summaryRes: Int? = null,
-    val action: (() -> Unit)? = null,
-)
-
-internal data class Group(
-    @StringRes val titleRes: Int,
-    val sections: List<Section>,
-)
-
-internal val GROUPS = listOf(
-    Group(
-        R.string.settings_group_personalization,
-        listOf(
-            Section(SettingsRoute.Appearance, R.drawable.ic_settings_appearance, R.string.settings_appearance),
-            Section(SettingsRoute.HomeScreen, R.drawable.ic_settings_widget, R.string.settings_home_screen),
-            Section(SettingsRoute.TrafficBubble, R.drawable.ic_settings_bubble, R.string.settings_traffic_bubble),
-        ),
-    ),
-    Group(
-        R.string.settings_group_privacy,
-        listOf(
-            Section(SettingsRoute.Security, R.drawable.ic_shield_check, R.string.settings_security),
-            Section(SettingsRoute.AdBlock, R.drawable.ic_settings_adblock, R.string.settings_adblock),
-            Section(SettingsRoute.Routes, R.drawable.ic_settings_routes, R.string.settings_routes),
-        ),
-    ),
-    Group(
-        R.string.settings_group_app,
-        listOf(
-            Section(SettingsRoute.Notifications, R.drawable.ic_settings_notifications, R.string.settings_notifications),
-            Section(SettingsRoute.Updates, R.drawable.ic_update, R.string.settings_updates),
-            Section(SettingsRoute.Backup, R.drawable.ic_settings_backup, R.string.settings_backup),
-            Section(SettingsRoute.Storage, R.drawable.ic_settings_storage, R.string.settings_storage),
-        ),
-    ),
-)
-
-/**
- * Grupo «Más»: acciones directas (Telegram, compartir) más la pantalla Acerca de.
- * Donar queda sin acción hasta que exista una forma de donar definida.
- */
-internal fun masGroup(onReportProblem: () -> Unit, onInviteFriends: () -> Unit) = Group(
-    R.string.settings_more,
-    listOf(
-        Section(
-            iconRes = R.drawable.ic_report,
-            titleRes = R.string.settings_more_report,
-            summaryRes = R.string.settings_more_report_summary,
-            action = onReportProblem,
-        ),
-        Section(
-            iconRes = R.drawable.ic_share,
-            titleRes = R.string.settings_more_invite,
-            action = onInviteFriends,
-        ),
-        Section(
-            iconRes = R.drawable.ic_volunteer,
-            titleRes = R.string.settings_more_donate,
-            summaryRes = R.string.settings_more_donate_summary,
-        ),
-        Section(
-            route = SettingsRoute.About,
-            iconRes = R.drawable.ic_info,
-            titleRes = R.string.about_title,
-        ),
-    ),
+    val summaryText: String?,
+    val external: Boolean,
+    val onClick: (() -> Unit)?,
 )

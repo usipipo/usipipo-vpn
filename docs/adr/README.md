@@ -11,7 +11,7 @@ Cada ADR registra una decisión ya tomada: qué se decidió, por qué, y qué se
 | [0005](0005-pruebas-en-jvm-sin-composables.md) | Pruebas en JVM, sin instrumentación | 100 ficheros de test JUnit 4; ningún composable se renderiza en un test. La lógica sale del composable para poder fijarse. |
 | [0006](0006-respetar-reduce-motion.md) | Toda animación respeta la reducción de movimiento | `MotionTokens.duration(...)` devuelve 0 y no se crea ninguna transición infinita con reducción activa. |
 | [0007](0007-motor-de-estado-por-viewmodel.md) | El motor de estado vive en los ViewModel | Las pantallas reciben datos; el ViewModel observa la fuente de verdad y proyecta a un `UiState` inmutable. |
-| [0008](0008-seccion-de-ajustes-como-tabla-de-datos.md) | La sección de Ajustes es una tabla de datos | Cada sección es `Route` + `Screen` + `ViewModel`; el hub declara el orden como datos (`GROUPS`). |
+| [0008](0008-seccion-de-ajustes-como-tabla-de-datos.md) | La sección de Ajustes es una tabla de datos | Cada sección es `Route` + `Screen` + `ViewModel`; el catálogo declara el orden como datos (`SETTINGS_GROUPS`) y la navegación es un `when` exhaustivo. |
 | [0009](0009-colores-por-token-en-composables.md) | Los colores salen de tokens, no de literales | 104 de los 106 hex del código son las tablas de paleta. El resto son tokens y `CompositionLocal`. |
 
 ## Cómo escribir uno nuevo

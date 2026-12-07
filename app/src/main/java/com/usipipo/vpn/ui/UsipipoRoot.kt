@@ -228,27 +228,12 @@ fun UsipipoRoot(
                         },
                         label = "settingsRoute",
                     ) { route ->
-                        if (route == null) {
-                            SettingsScreen(
+                        // El when es exhaustivo: si mañana aparece una ruta nueva en
+                        // SettingsRoute y no se le da pantalla, no compila.
+                        when (route) {
+                            null -> SettingsScreen(
                                 viewModel = settingsVm,
-                                // Cada sección se activa en la fase que la implementa:
-                                // hasta entonces tocar su fila no lleva a ninguna parte.
-                                onSectionClick = { clicked ->
-                                    if (clicked == SettingsRoute.Appearance ||
-                                        clicked == SettingsRoute.Security ||
-                                        clicked == SettingsRoute.Notifications ||
-                                        clicked == SettingsRoute.TrafficBubble ||
-                                        clicked == SettingsRoute.Backup ||
-                                        clicked == SettingsRoute.Storage ||
-                                        clicked == SettingsRoute.HomeScreen ||
-                                        clicked == SettingsRoute.Updates ||
-                                        clicked == SettingsRoute.Routes ||
-                                        clicked == SettingsRoute.AdBlock ||
-                                        clicked == SettingsRoute.About
-                                    ) {
-                                        settingsRoute = clicked
-                                    }
-                                },
+                                onSectionClick = { clicked -> settingsRoute = clicked },
                                 version = container.currentVersion,
                                 onReportProblem = {
                                     openExternalLink(
@@ -261,58 +246,58 @@ fun UsipipoRoot(
                                     shareApp(context, context.getString(R.string.settings_more_invite_message))
                                 },
                             )
-                        } else if (route == SettingsRoute.Appearance) {
-                            AppearanceRoute(
+
+                            SettingsRoute.Appearance -> AppearanceRoute(
                                 viewModel = appearanceViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.Security) {
-                            SecurityRoute(
+
+                            SettingsRoute.Security -> SecurityRoute(
                                 viewModel = securityViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.Notifications) {
-                            NotificationsRoute(
+
+                            SettingsRoute.Notifications -> NotificationsRoute(
                                 viewModel = notificationsViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.TrafficBubble) {
-                            TrafficBubbleRoute(
+
+                            SettingsRoute.TrafficBubble -> TrafficBubbleRoute(
                                 viewModel = trafficBubbleViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.Backup) {
-                            BackupRoute(
+
+                            SettingsRoute.Backup -> BackupRoute(
                                 viewModel = backupViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.Storage) {
-                            StorageRoute(
+
+                            SettingsRoute.Storage -> StorageRoute(
                                 viewModel = storageViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.HomeScreen) {
-                            HomeScreenSettingsRoute(
+
+                            SettingsRoute.HomeScreen -> HomeScreenSettingsRoute(
                                 viewModel = homeScreenSettingsViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.Updates) {
-                            UpdatesRoute(
+
+                            SettingsRoute.Updates -> UpdatesRoute(
                                 viewModel = updatesViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.Routes) {
-                            RoutesRoute(
+
+                            SettingsRoute.Routes -> RoutesRoute(
                                 viewModel = routesViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.AdBlock) {
-                            AdBlockRoute(
+
+                            SettingsRoute.AdBlock -> AdBlockRoute(
                                 viewModel = adBlockViewModel(container),
                                 onBack = { settingsRoute = null },
                             )
-                        } else if (route == SettingsRoute.About) {
-                            AboutScreen(
+
+                            SettingsRoute.About -> AboutScreen(
                                 version = container.currentVersion,
                                 onOpenCompany = {
                                     openExternalLink(

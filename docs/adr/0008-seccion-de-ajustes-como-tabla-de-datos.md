@@ -1,6 +1,6 @@
 # La sección de Ajustes es una tabla de datos, no un `when`
 
-Cada sección de Ajustes tiene exactamente tres piezas y una entrada: un `Route` (envuelve la `Screen` y le pasa el `ViewModel`), una `Screen` (pinta) y un `ViewModel` (expone el estado). El hub `SettingsScreen` declara las secciones como datos (`GROUPS: List<Group>`, `Group.sections: List<Section>`), con su icono, su título y su resumen.
+Cada sección de Ajustes tiene exactamente tres piezas y una entrada: un `Route` (envuelve la `Screen` y le pasa el `ViewModel`), una `Screen` (pinta) y un `ViewModel` (expone el estado). Las secciones se declaran como datos en `SettingsCatalog.kt` (`SETTINGS_ENTRIES` y `SETTINGS_GROUPS`), con su icono y su título; el hub `SettingsScreen` solo las pinta.
 
 ## Considered Options
 
@@ -9,6 +9,7 @@ Cada sección de Ajustes tiene exactamente tres piezas y una entrada: un `Route`
 
 ## Consequences
 
-- Añadir una sección toca tres sitios: el `Route`/`Screen`/`ViewModel` nuevos, la entrada en `GROUPS`, y la navegación. La navegación es hoy un `if/else if` dentro de `UsipipoRoot.kt`; el candidato natural es un mapa declarativo `SettingsRoute -> composable` en un archivo propio, sin cambiar el modelo de estado.
+- Añadir una sección toca tres sitios: el `Route`/`Screen`/`ViewModel` nuevos, la entrada en `SettingsCatalog.kt`, y la navegación. La navegación es un `when` exhaustivo sobre `SettingsRoute` dentro de `UsipipoRoot.kt`: si falta una variante, no compila.
 - `AboutScreen` es la excepción: no tiene `Route` ni `ViewModel` porque no tiene estado propio.
 - `SettingsViewModel.summary(route)` es un `when` exhaustivo sobre el enum: si falta una variante, no compila. Esa es la garantía que el resto del flujo no tiene.
+- El catálogo es la fuente única: `SettingsCatalogTest` falla si una ruta del enum no tiene entrada, si una entrada se repite, si un grupo queda vacío o si una entrada no está en ningún grupo. Una fila que no abre nada ya no puede colarse en silencio.

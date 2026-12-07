@@ -70,9 +70,13 @@ class SettingsViewModel(
 
     /** Etiqueta en español de cada paleta. */
     private fun PaletteVariant.label(): String = when (this) {
-        PaletteVariant.AzulNoche -> "Azul noche"
-        PaletteVariant.VerdeBosque -> "Verde bosque"
+        PaletteVariant.AzulNoche -> "Azul Noche"
+        PaletteVariant.VerdeBosque -> "Verde Bosque"
         PaletteVariant.Ambar -> "Ámbar"
         PaletteVariant.Aqua -> "Aqua"
+        PaletteVariant.VerdeSalvia -> "Verde Salvia"
+        PaletteVariant.Elegancia -> "Elegancia"
+        PaletteVariant.NeonNocturno -> "Neón Nocturno"
+        PaletteVariant.LavaFundida -> "Lava Fundida"
     }
 }

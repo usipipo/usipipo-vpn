@@ -12,6 +12,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.usipipo.vpn.AppContainer
 import com.usipipo.vpn.R
 import com.usipipo.vpn.diagnostics.AppLog
 import com.usipipo.vpn.update.UpdateStatus
@@ -24,10 +28,22 @@ import com.usipipo.vpn.update.UpdateStatus
  */
 @Composable
 fun UpdatesRoute(
-    viewModel: UpdatesViewModel,
+    container: AppContainer,
     onBack: () -> Unit,
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val vm = viewModel<UpdatesViewModel>(
+        factory = viewModelFactory {
+            initializer {
+                UpdatesViewModel(
+                    appSettings = container.appSettings,
+                    stateStore = container.updateStateStore,
+                    currentVersion = container.currentVersion,
+                    checkForUpdates = { container.checkForUpdates(force = true) },
+                )
+            }
+        },
+    )
+    val state by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -49,9 +65,9 @@ fun UpdatesRoute(
         isChecking = state.isChecking,
         postponedVersion = state.postponedVersion,
         snackbarHostState = snackbarHostState,
-        onAutoCheckChange = viewModel::setAutoCheck,
-        onCheckNow = viewModel::checkNow,
-        onClearPostponed = viewModel::clearPostponed,
+        onAutoCheckChange = vm::setAutoCheck,
+        onCheckNow = vm::checkNow,
+        onClearPostponed = vm::clearPostponed,
         onOpenReleaseHistory = { abrirHistorial(context) },
         onBack = onBack,
     )

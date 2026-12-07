@@ -15,6 +15,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.usipipo.vpn.AppContainer
 import com.usipipo.vpn.R
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -28,10 +32,13 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  */
 @Composable
 fun SecurityRoute(
-    viewModel: SecurityViewModel,
+    container: AppContainer,
     onBack: () -> Unit,
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val vm = viewModel<SecurityViewModel>(
+        factory = viewModelFactory { initializer { SecurityViewModel(container.appSettings) } },
+    )
+    val state by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = remember(context) { context as? FragmentActivity }
     val fallo = context.getString(R.string.security_biometric_failed)
@@ -63,7 +70,7 @@ fun SecurityRoute(
         if (!pedirAutenticacion) return@LaunchedEffect
         pedirAutenticacion = false
         val concedido = autenticar(activity, info)
-        viewModel.setBiometricEnabled(concedido)
+        vm.setBiometricEnabled(concedido)
         if (!concedido) mensaje = fallo
     }
 
@@ -80,11 +87,11 @@ fun SecurityRoute(
             if (activar) {
                 pedirAutenticacion = true
             } else {
-                viewModel.setBiometricEnabled(false)
+                vm.setBiometricEnabled(false)
             }
         },
         onRemoveApp = { paquete ->
-            viewModel.setExcludedApps(state.excludedApps - paquete)
+            vm.setExcludedApps(state.excludedApps - paquete)
         },
         onOpenVpnSettings = {
             context.startActivity(Intent(Settings.ACTION_VPN_SETTINGS))

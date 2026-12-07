@@ -9,7 +9,7 @@ Cada sección de Ajustes tiene exactamente tres piezas y una entrada: un `Route`
 
 ## Consequences
 
-- Añadir una sección toca tres sitios: el `Route`/`Screen`/`ViewModel` nuevos, la entrada en `SettingsCatalog.kt`, y la navegación. La navegación es un `when` exhaustivo sobre `SettingsRoute` dentro de `UsipipoRoot.kt`: si falta una variante, no compila.
+- Añadir una sección toca tres sitios: el `Route`/`Screen`/`ViewModel` nuevos, la entrada en `SettingsCatalog.kt`, y la navegación. La navegación es un `when` exhaustivo sobre `SettingsRoute` dentro de `SettingsNavigation.kt` (ver [0010](0010-rutas-construyen-su-viewmodel.md)): si falta una variante, no compila.
 - `AboutScreen` es la excepción: no tiene `Route` ni `ViewModel` porque no tiene estado propio.
 - `SettingsViewModel.summary(route)` es un `when` exhaustivo sobre el enum: si falta una variante, no compila. Esa es la garantía que el resto del flujo no tiene.
 - El catálogo es la fuente única: `SettingsCatalogTest` falla si una ruta del enum no tiene entrada, si una entrada se repite, si un grupo queda vacío o si una entrada no está en ningún grupo. Una fila que no abre nada ya no puede colarse en silencio.

@@ -48,6 +48,7 @@ Fachada sobre `SharedPreferences` con los ajustes globales (tema, animaciones, p
 - `PaletteVariant` y `ThemeMode` son decisiones independientes: el modo oscuro usa los tokens oscuros de la paleta activa, pero no cambia qué paleta está activa.
 - `ThemeMode`, `PaletteVariant` y `animationsEnabled` viven en `AppSettings` y se observan con `AppSettings.observe()`; `Theme.kt` los combina en el tema de Compose.
 - `MainTab.Settings` muestra la lista de `SettingsRoute`; cada `SettingsRoute` tiene su propia pantalla (Route + Screen + ViewModel) bajo `ui/settings/<sección>/`.
+- Cada `Route` recibe el `AppContainer` y construye su propio `ViewModel`; `UsipipoRoot.kt` solo navega y la navegación de Ajustes vive en `ui/settings/SettingsNavigation.kt`.
 - `PaletteVariant` y `ThemeMode` son datos de dominio (paquete `settings`), no de presentación: se persisten por clave y se reconstruyen con `fromKey`.
 
 ## Example dialogue

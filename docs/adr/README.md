@@ -13,6 +13,7 @@ Cada ADR registra una decisión ya tomada: qué se decidió, por qué, y qué se
 | [0007](0007-motor-de-estado-por-viewmodel.md) | El motor de estado vive en los ViewModel | Las pantallas reciben datos; el ViewModel observa la fuente de verdad y proyecta a un `UiState` inmutable. |
 | [0008](0008-seccion-de-ajustes-como-tabla-de-datos.md) | La sección de Ajustes es una tabla de datos | Cada sección es `Route` + `Screen` + `ViewModel`; el catálogo declara el orden como datos (`SETTINGS_GROUPS`) y la navegación es un `when` exhaustivo. |
 | [0009](0009-colores-por-token-en-composables.md) | Los colores salen de tokens, no de literales | 104 de los 106 hex del código son las tablas de paleta. El resto son tokens y `CompositionLocal`. |
+| [0010](0010-rutas-construyen-su-viewmodel.md) | Cada ruta construye su propio ViewModel | `UsipipoRoot.kt` es solo navegación; cada `Route` recibe el `AppContainer` y arma su `ViewModel`. La navegación de Ajustes vive en `SettingsNavigation.kt`. |
 
 ## Cómo escribir uno nuevo
 

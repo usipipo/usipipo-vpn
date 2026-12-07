@@ -97,10 +97,22 @@
     <string name="appearance_dynamic">Color dinámico</string>
     <string name="appearance_dynamic_summary">Toma los colores del fondo de pantalla (Android 12 o superior)</string>
     <string name="appearance_palette">Paleta de color</string>
-    <string name="appearance_palette_azul_noche">Azul noche</string>
-    <string name="appearance_palette_verde_bosque">Verde bosque</string>
+    <string name="appearance_palette_azul_noche">Azul Noche</string>
+    <string name="appearance_palette_verde_bosque">Verde Bosque</string>
     <string name="appearance_palette_ambar">Ámbar</string>
     <string name="appearance_palette_aqua">Aqua</string>
+    <string name="appearance_palette_verde_salvia">Verde Salvia</string>
+    <string name="appearance_palette_elegancia">Elegancia</string>
+    <string name="appearance_palette_neon_nocturno">Neón Nocturno</string>
+    <string name="appearance_palette_lava_fundida">Lava Fundida</string>
+    <string name="appearance_palette_desc_azul_noche">Azules profundos de noche con destellos pastel.</string>
+    <string name="appearance_palette_desc_verde_bosque">Verdes frescos de bosque con hojas claras.</string>
+    <string name="appearance_palette_desc_ambar">Ámbar cálido de tarde con luz dorada.</string>
+    <string name="appearance_palette_desc_aqua">Azules de agua clara, frescos y translúcidos.</string>
+    <string name="appearance_palette_desc_verde_salvia">Verdes apagados, de la hoja de salvia al musgo.</string>
+    <string name="appearance_palette_desc_elegancia">Blanco y negro con oro: sobria y brillante.</string>
+    <string name="appearance_palette_desc_neon_nocturno">Lima y naranja vibrantes sobre azul noche.</string>
+    <string name="appearance_palette_desc_lava_fundida">Rojo de lava y naranja quemado sobre crema.</string>
     <string name="appearance_selected">Seleccionado</string>
 
     <!-- Notificaciones -->

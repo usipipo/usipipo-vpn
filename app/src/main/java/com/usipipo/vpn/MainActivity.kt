@@ -11,6 +11,7 @@ import androidx.fragment.app.FragmentActivity
 import com.usipipo.vpn.settings.darkTheme
 import com.usipipo.vpn.ui.UsipipoRoot
 import com.usipipo.vpn.ui.nav.MainTab
+import com.usipipo.vpn.ui.splash.SplashScreen
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 import com.usipipo.vpn.ui.theme.rememberAppearanceState
 
@@ -36,13 +37,22 @@ class MainActivity : FragmentActivity() {
                 )
                 onDispose { }
             }
+            var mostrarSplash by remember { mutableStateOf(true) }
             UsipipoTheme(
                 darkTheme = dark,
                 palette = appearance.palette,
                 animationsEnabled = appearance.animationsEnabled,
                 dynamicColor = appearance.dynamicColor,
             ) {
-                UsipipoRoot(container, initialTab, initialShowDetails)
+                if (mostrarSplash) {
+                    SplashScreen(onFinished = {
+                        // La barra de progreso dura lo mismo que el retraso, así que
+                        // el cambio de pantalla coincide con el final de la animacion.
+                        mostrarSplash = false
+                    })
+                } else {
+                    UsipipoRoot(container, initialTab, initialShowDetails)
+                }
             }
         }
     }

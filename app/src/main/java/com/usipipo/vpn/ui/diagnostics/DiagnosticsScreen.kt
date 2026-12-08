@@ -58,6 +58,7 @@ import com.usipipo.vpn.diagnostics.DiagnosticEmailBuilder
 import com.usipipo.vpn.diagnostics.DeviceInfo
 import com.usipipo.vpn.diagnostics.ReportSender
 import com.usipipo.vpn.ui.components.AppHeader
+import com.usipipo.vpn.ui.components.UsipipoCard
 import com.usipipo.vpn.ui.components.UsipipoSwitch
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 import com.usipipo.vpn.update.UpdateStatus
@@ -236,7 +237,7 @@ private fun CrashBanner(onDismiss: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.error),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -265,11 +266,7 @@ private fun SectionHeader(text: String) {
 
 @Composable
 private fun InfoCard(rows: List<Pair<String, String>>) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = RoundedCornerShape(20.dp),
-    ) {
+    UsipipoCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             rows.forEach { (label, value) ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -295,11 +292,7 @@ private fun InfoCard(rows: List<Pair<String, String>>) {
 
 @Composable
 private fun VerboseRow(checked: Boolean, onChange: (Boolean) -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = RoundedCornerShape(20.dp),
-    ) {
+    UsipipoCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -328,11 +321,7 @@ private fun LogCard(lines: List<String>, sizeBytes: Long, onRefresh: () -> Unit)
     // Va al final (lo más reciente); scrollTo se limita al máximo real tras medir.
     LaunchedEffect(lines) { scroll.scrollTo(Int.MAX_VALUE) }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = RoundedCornerShape(20.dp),
-    ) {
+    UsipipoCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

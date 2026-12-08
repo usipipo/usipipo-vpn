@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/** Tarjeta del mockup: superficie tonal, borde fino y esquinas de 20 dp. */
+/** Tarjeta del mockup: superficie tonal, borde fino y esquinas de 24 dp. */
 @Composable
 fun UsipipoCard(
     modifier: Modifier = Modifier,
@@ -19,7 +19,7 @@ fun UsipipoCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(24.dp)
     val cardColors = CardDefaults.cardColors(
         containerColor = if (selected) colors.primaryContainer else colors.surface,
     )

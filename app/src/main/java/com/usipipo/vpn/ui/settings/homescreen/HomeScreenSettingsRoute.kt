@@ -17,6 +17,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.usipipo.vpn.AppContainer
 import com.usipipo.vpn.LauncherActivity
 import com.usipipo.vpn.R
 import com.usipipo.vpn.UsipipoApp
@@ -31,10 +35,13 @@ import com.usipipo.vpn.widget.UsipipoWidgetProvider
  */
 @Composable
 fun HomeScreenSettingsRoute(
-    viewModel: HomeScreenSettingsViewModel,
+    container: AppContainer,
     onBack: () -> Unit,
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val vm = viewModel<HomeScreenSettingsViewModel>(
+        factory = viewModelFactory { initializer { HomeScreenSettingsViewModel(container.appSettings) } },
+    )
+    val state by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val appWidgetManager = AppWidgetManager.getInstance(context)
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -60,7 +67,7 @@ fun HomeScreenSettingsRoute(
         showCountry = state.showCountry,
         message = mensaje,
         onShowCountryChange = { valor ->
-            viewModel.setShowCountry(valor)
+            vm.setShowCountry(valor)
             repintar(context)
         },
         onPinWidget = {

@@ -12,6 +12,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.usipipo.vpn.AppContainer
 import com.usipipo.vpn.R
 import com.usipipo.vpn.backup.BackupFormat
 import com.usipipo.vpn.domain.SavedConfig
@@ -26,10 +30,15 @@ import com.usipipo.vpn.domain.SavedConfig
  */
 @Composable
 fun BackupRoute(
-    viewModel: BackupViewModel,
+    container: AppContainer,
     onBack: () -> Unit,
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val vm = viewModel<BackupViewModel>(
+        factory = viewModelFactory {
+            initializer { BackupViewModel(container.configStore, container.appSettings) }
+        },
+    )
+    val state by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     /** Contraseña de la exportación que espera al selector de documentos. */
@@ -49,9 +58,9 @@ fun BackupRoute(
         if (uri == null || clave == null) return@rememberLauncherForActivityResult
         val out = context.contentResolver.openOutputStream(uri)
         if (out == null) {
-            viewModel.consumeMessage()
+            vm.consumeMessage()
         } else {
-            viewModel.exportAll(clave, out)
+            vm.exportAll(clave, out)
         }
     }
 
@@ -63,9 +72,9 @@ fun BackupRoute(
         if (uri == null || id == null) return@rememberLauncherForActivityResult
         val out = context.contentResolver.openOutputStream(uri)
         if (out == null) {
-            viewModel.consumeMessage()
+            vm.consumeMessage()
         } else {
-            viewModel.exportProfile(id, out)
+            vm.exportProfile(id, out)
         }
     }
 
@@ -75,7 +84,7 @@ fun BackupRoute(
         if (uri == null) return@rememberLauncherForActivityResult
         val input = context.contentResolver.openInputStream(uri)
         if (input == null) {
-            viewModel.consumeMessage()
+            vm.consumeMessage()
             return@rememberLauncherForActivityResult
         }
         val bytes = input.use { it.readBytes() }
@@ -83,7 +92,7 @@ fun BackupRoute(
             // Copia cifrada: hace falta la contraseña antes de leer nada.
             uriToImport = uri
         } else {
-            viewModel.importProfile(bytes.toString(Charsets.UTF_8), nombreDocumento(context, uri))
+            vm.importProfile(bytes.toString(Charsets.UTF_8), nombreDocumento(context, uri))
         }
     }
 
@@ -109,13 +118,13 @@ fun BackupRoute(
             uriToImport = null
             if (uri != null) {
                 val input = context.contentResolver.openInputStream(uri)
-                if (input == null) viewModel.consumeMessage() else viewModel.import(clave, input)
+                if (input == null) vm.consumeMessage() else vm.import(clave, input)
             }
         },
         onImportPasswordCancel = { uriToImport = null },
-        onResolveConflict = viewModel::resolveConflict,
-        onCancelImport = viewModel::cancelImport,
-        onMessageShown = viewModel::consumeMessage,
+        onResolveConflict = vm::resolveConflict,
+        onCancelImport = vm::cancelImport,
+        onMessageShown = vm::consumeMessage,
         onBack = onBack,
     )
 }

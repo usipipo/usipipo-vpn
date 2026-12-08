@@ -16,6 +16,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.usipipo.vpn.AppContainer
 
 /**
  * Subpantalla de Burbuja de tráfico con su ViewModel.
@@ -25,17 +29,26 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
  */
 @Composable
 fun TrafficBubbleRoute(
-    viewModel: TrafficBubbleViewModel,
+    container: AppContainer,
     onBack: () -> Unit,
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val vm = viewModel<TrafficBubbleViewModel>(
+        factory = viewModelFactory {
+            initializer {
+                TrafficBubbleViewModel(container.appSettings) {
+                    Settings.canDrawOverlays(container.appContext)
+                }
+            }
+        },
+    )
+    val state by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     // El permiso se concede fuera de la app: hay que releerlo al volver.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshPermission()
+            if (event == Lifecycle.Event.ON_RESUME) vm.refreshPermission()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -53,7 +66,7 @@ fun TrafficBubbleRoute(
         overlayGranted = state.overlayGranted,
         onBubbleChange = { activar ->
             pedirPermiso = pedirPermiso || activar
-            viewModel.setBubbleEnabled(activar)
+            vm.setBubbleEnabled(activar)
         },
         onGrantOverlay = { context.startActivity(overlayPermissionIntent(context)) },
         onBack = onBack,

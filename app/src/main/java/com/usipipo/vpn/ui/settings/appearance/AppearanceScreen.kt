@@ -2,7 +2,9 @@ package com.usipipo.vpn.ui.settings.appearance
 
 import android.content.res.Configuration
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,6 +45,7 @@ import com.usipipo.vpn.settings.ThemeMode
 import com.usipipo.vpn.settings.tokens
 import com.usipipo.vpn.ui.components.UsipipoCard
 import com.usipipo.vpn.ui.components.UsipipoSwitch
+import com.usipipo.vpn.ui.theme.LocalIsDarkTheme
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 
 /**
@@ -207,56 +211,78 @@ private fun TarjetaPaleta(palette: PaletteVariant, onChange: (PaletteVariant) ->
     UsipipoCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(vertical = 8.dp)) {
             TituloGrupo(stringResource(R.string.appearance_palette))
-            OpcionPaleta(
-                label = stringResource(R.string.appearance_palette_azul_noche),
-                color = Color(PaletteVariant.AzulNoche.tokens(isDark = false).primary),
-                selected = palette == PaletteVariant.AzulNoche,
-                onClick = { onChange(PaletteVariant.AzulNoche) },
-            )
-            OpcionPaleta(
-                label = stringResource(R.string.appearance_palette_verde_bosque),
-                color = Color(PaletteVariant.VerdeBosque.tokens(isDark = false).primary),
-                selected = palette == PaletteVariant.VerdeBosque,
-                onClick = { onChange(PaletteVariant.VerdeBosque) },
-            )
-            OpcionPaleta(
-                label = stringResource(R.string.appearance_palette_ambar),
-                color = Color(PaletteVariant.Ambar.tokens(isDark = false).primary),
-                selected = palette == PaletteVariant.Ambar,
-                onClick = { onChange(PaletteVariant.Ambar) },
-            )
-            OpcionPaleta(
-                label = stringResource(R.string.appearance_palette_aqua),
-                color = Color(PaletteVariant.Aqua.tokens(isDark = false).primary),
-                selected = palette == PaletteVariant.Aqua,
-                onClick = { onChange(PaletteVariant.Aqua) },
-            )
+            PALETAS.forEach { variante ->
+                FilaPaleta(
+                    label = stringResource(variante.labelRes()),
+                    description = stringResource(variante.descriptionRes()),
+                    palette = variante,
+                    selected = palette == variante,
+                    onClick = { onChange(variante) },
+                )
+            }
         }
     }
 }
 
+/**
+ * Fila de paleta: cinco muestras de color, el nombre y una frase.
+ *
+ * Las muestras se pintan con los tokens de la paleta en el modo actual, no con
+ * un color fijo: la fila tiene que enseñar la paleta como se vera al elegirla.
+ */
 @Composable
-private fun OpcionPaleta(label: String, color: Color, selected: Boolean, onClick: () -> Unit) {
+private fun FilaPaleta(
+    label: String,
+    description: String,
+    palette: PaletteVariant,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val tokens = palette.tokens(isDark = LocalIsDarkTheme.current)
+    val swatches = listOf(
+        tokens.primary,
+        tokens.surfaceVariant,
+        tokens.background,
+        tokens.secondary,
+        tokens.outline,
+    )
+    val borde = if (selected) {
+        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
+    } else {
+        Modifier
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .then(borde)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(24.dp)
-                .clip(CircleShape)
-                .background(color),
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            swatches.forEach { color ->
+                Box(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clip(CircleShape)
+                        .background(Color(color)),
+                )
+            }
+        }
         Spacer(Modifier.width(12.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-        )
+        Column {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -270,6 +296,42 @@ private fun TituloGrupo(text: String) {
     )
 }
 
+/** Las paletas de la pantalla, en el orden en que se muestran. */
+private val PALETAS = listOf(
+    PaletteVariant.AzulNoche,
+    PaletteVariant.VerdeBosque,
+    PaletteVariant.Ambar,
+    PaletteVariant.Aqua,
+    PaletteVariant.VerdeSalvia,
+    PaletteVariant.Elegancia,
+    PaletteVariant.NeonNocturno,
+    PaletteVariant.LavaFundida,
+)
+
+@StringRes
+private fun PaletteVariant.labelRes(): Int = when (this) {
+    PaletteVariant.AzulNoche -> R.string.appearance_palette_azul_noche
+    PaletteVariant.VerdeBosque -> R.string.appearance_palette_verde_bosque
+    PaletteVariant.Ambar -> R.string.appearance_palette_ambar
+    PaletteVariant.Aqua -> R.string.appearance_palette_aqua
+    PaletteVariant.VerdeSalvia -> R.string.appearance_palette_verde_salvia
+    PaletteVariant.Elegancia -> R.string.appearance_palette_elegancia
+    PaletteVariant.NeonNocturno -> R.string.appearance_palette_neon_nocturno
+    PaletteVariant.LavaFundida -> R.string.appearance_palette_lava_fundida
+}
+
+@StringRes
+private fun PaletteVariant.descriptionRes(): Int = when (this) {
+    PaletteVariant.AzulNoche -> R.string.appearance_palette_desc_azul_noche
+    PaletteVariant.VerdeBosque -> R.string.appearance_palette_desc_verde_bosque
+    PaletteVariant.Ambar -> R.string.appearance_palette_desc_ambar
+    PaletteVariant.Aqua -> R.string.appearance_palette_desc_aqua
+    PaletteVariant.VerdeSalvia -> R.string.appearance_palette_desc_verde_salvia
+    PaletteVariant.Elegancia -> R.string.appearance_palette_desc_elegancia
+    PaletteVariant.NeonNocturno -> R.string.appearance_palette_desc_neon_nocturno
+    PaletteVariant.LavaFundida -> R.string.appearance_palette_desc_lava_fundida
+}
+
 @Preview(name = "Apariencia claro", uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Preview(name = "Apariencia oscuro", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
@@ -278,7 +340,25 @@ private fun AppearanceScreenPreview() {
         AppearanceScreen(
             themeMode = ThemeMode.System,
             animationsEnabled = true,
-            palette = PaletteVariant.AzulNoche,
+            palette = PaletteVariant.VerdeSalvia,
+            dynamicColor = false,
+            onThemeModeChange = {},
+            onAnimationsChange = {},
+            onPaletteChange = {},
+            onDynamicColorChange = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview(name = "Apariencia lava", uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Composable
+private fun AppearanceScreenLavaPreview() {
+    UsipipoTheme {
+        AppearanceScreen(
+            themeMode = ThemeMode.System,
+            animationsEnabled = true,
+            palette = PaletteVariant.LavaFundida,
             dynamicColor = false,
             onThemeModeChange = {},
             onAnimationsChange = {},

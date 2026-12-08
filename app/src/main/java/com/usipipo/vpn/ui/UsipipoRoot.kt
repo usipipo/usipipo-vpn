@@ -1,22 +1,17 @@
 package com.usipipo.vpn.ui
 
-import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
-import androidx.core.content.ContextCompat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -32,7 +27,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -41,56 +35,23 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.usipipo.vpn.AppContainer
 import com.usipipo.vpn.R
-import com.usipipo.vpn.data.emptyDir
 import com.usipipo.vpn.diagnostics.AppLog
-import com.usipipo.vpn.domain.TunnelState
 import com.usipipo.vpn.ui.components.UsipipoBottomBar
-import com.usipipo.vpn.ui.configs.ConfigsScreen
-import com.usipipo.vpn.ui.settings.SettingsRoute
-import com.usipipo.vpn.ui.settings.SettingsScreen
-import com.usipipo.vpn.ui.settings.SettingsViewModel
-import com.usipipo.vpn.ui.settings.homescreen.HomeScreenSettingsRoute
-import com.usipipo.vpn.ui.settings.homescreen.HomeScreenSettingsViewModel
-import com.usipipo.vpn.ui.settings.routes.RoutesRoute
-import com.usipipo.vpn.ui.settings.routes.RoutesViewModel
-import com.usipipo.vpn.ui.settings.updates.UpdatesRoute
-import com.usipipo.vpn.ui.settings.updates.UpdatesViewModel
-import com.usipipo.vpn.ui.settings.adblock.AdBlockRoute
-import com.usipipo.vpn.ui.settings.adblock.AdBlockViewModel
-import com.usipipo.vpn.ui.settings.about.AboutScreen
-import com.usipipo.vpn.ui.settings.storage.StorageRoute
-import com.usipipo.vpn.ui.settings.storage.StorageSizes
-import com.usipipo.vpn.ui.settings.storage.StorageViewModel
-import com.usipipo.vpn.ui.settings.appearance.AppearanceRoute
-import com.usipipo.vpn.ui.settings.appearance.AppearanceViewModel
-import com.usipipo.vpn.ui.settings.backup.BackupRoute
-import com.usipipo.vpn.ui.settings.backup.BackupViewModel
-import com.usipipo.vpn.ui.settings.bubble.TrafficBubbleRoute
-import com.usipipo.vpn.ui.settings.bubble.TrafficBubbleViewModel
-import com.usipipo.vpn.ui.settings.notifications.NotificationsRoute
-import com.usipipo.vpn.ui.settings.notifications.NotificationsViewModel
-import com.usipipo.vpn.ui.settings.security.SecurityRoute
-import com.usipipo.vpn.ui.settings.security.SecurityViewModel
-import com.usipipo.vpn.ui.details.CountryPingViewModel
-import com.usipipo.vpn.ui.details.DetailsScreen
-import com.usipipo.vpn.ui.details.StatsViewModel
-import com.usipipo.vpn.ui.home.HomeScreen
-import com.usipipo.vpn.ui.home.HomeViewModel
-import com.usipipo.vpn.ui.importer.ImportScreen
-import com.usipipo.vpn.ui.importer.ImportViewModel
+import com.usipipo.vpn.ui.configs.ConfigsRoute
+import com.usipipo.vpn.ui.details.countryPingViewModel
+import com.usipipo.vpn.ui.home.HomeRoute
+import com.usipipo.vpn.ui.importer.ImportRoute
 import com.usipipo.vpn.ui.nav.MainTab
 import com.usipipo.vpn.ui.nav.backTarget
+import com.usipipo.vpn.ui.settings.SettingsNavigation
+import com.usipipo.vpn.ui.settings.SettingsRoute
 import com.usipipo.vpn.ui.theme.rememberReduceMotion
 import com.usipipo.vpn.ui.update.UpdateDialog
 import com.usipipo.vpn.update.UpdateFlow
 import com.usipipo.vpn.update.UpdatePhase
 import com.usipipo.vpn.update.UpdateStatus
-import java.io.File
 
 /** Navegación por pestañas con barra inferior. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -134,15 +95,6 @@ fun UsipipoRoot(
     // Versión cuya ventana ya se cerró (descarte o descarga): no reaparece.
     var handledUpdate by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val settingsVm = remember {
-        SettingsViewModel(container.appSettings) {
-            StorageSizes.read(
-                configsDir = File(container.appContext.filesDir, "configs"),
-                cacheDir = container.appContext.cacheDir,
-            ).totalBytes
-        }
-    }
-
     // Subpantalla de Ajustes abierta (null = se está en la lista de secciones).
     var settingsRoute by rememberSaveable { mutableStateOf<SettingsRoute?>(null) }
 
@@ -153,7 +105,6 @@ fun UsipipoRoot(
     BackHandler(enabled = settingsRoute != null) { settingsRoute = null }
 
     val reduceMotion = rememberReduceMotion()
-    val noBrowser = context.getString(R.string.err_no_browser)
 
     Box(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
@@ -179,181 +130,29 @@ fun UsipipoRoot(
                 label = "tab",
             ) { target ->
                 when (target) {
-                    MainTab.Home -> {
-                        val homeVm = homeViewModel(container)
-                        val stats by statsViewModel(container).ui.collectAsStateWithLifecycle()
-                        val countryPing by countryPingVm.ui.collectAsStateWithLifecycle()
-                        val homeState by homeVm.uiState.collectAsStateWithLifecycle()
-                        val activeId = (homeState.tunnel as? TunnelState.Connected)?.configId
-                        val activeConfig = homeState.configs.firstOrNull { it.id == activeId }
-                        // El ping solo corre mientras Detalles esta visible.
-                        LaunchedEffect(showDetails) { countryPingVm.setDetailsVisible(showDetails) }
-                        DisposableEffect(Unit) {
-                            onDispose { countryPingVm.setDetailsVisible(false) }
-                        }
-                        if (showDetails) {
-                            DetailsScreen(
-                                config = activeConfig,
-                                tunnel = homeState.tunnel,
-                                stats = stats,
-                                countryPing = countryPing,
-                                onClose = { showDetails = false },
-                                onDisconnect = { homeVm.disconnect() },
-                                onRename = { name -> homeVm.rename(activeId.orEmpty(), name) },
-                            )
-                        } else {
-                            HomeScreen(
-                                vm = homeVm,
-                                stats = stats,
-                                onImport = { tab = MainTab.Import },
-                                onOpenProfiles = { tab = MainTab.Profiles },
-                                onOpenDetails = { showDetails = true },
-                            )
-                        }
-                    }
+                    MainTab.Home -> HomeRoute(
+                        container = container,
+                        countryPingVm = countryPingVm,
+                        showDetails = showDetails,
+                        onOpenDetails = { showDetails = true },
+                        onCloseDetails = { showDetails = false },
+                        onImport = { tab = MainTab.Import },
+                        onOpenProfiles = { tab = MainTab.Profiles },
+                    )
 
-                    MainTab.Settings -> AnimatedContent(
-                        targetState = settingsRoute,
-                        // Entrar a una subpantalla y volver a la lista no tenia transicion:
-                        // el contenido cambiaba de golpe. Entra desde la derecha, vuelve
-                        // desde la izquierda; con movimiento reducido, sin animacion.
-                        transitionSpec = {
-                            if (reduceMotion) {
-                                EnterTransition.None togetherWith ExitTransition.None
-                            } else {
-                                val sentido = if (initialState == null) 1 else -1
-                                (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 8 * sentido }) togetherWith
-                                    (fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { -it / 8 * sentido })
-                            }
-                        },
-                        label = "settingsRoute",
-                    ) { route ->
-                        if (route == null) {
-                            SettingsScreen(
-                                viewModel = settingsVm,
-                                // Cada sección se activa en la fase que la implementa:
-                                // hasta entonces tocar su fila no lleva a ninguna parte.
-                                onSectionClick = { clicked ->
-                                    if (clicked == SettingsRoute.Appearance ||
-                                        clicked == SettingsRoute.Security ||
-                                        clicked == SettingsRoute.Notifications ||
-                                        clicked == SettingsRoute.TrafficBubble ||
-                                        clicked == SettingsRoute.Backup ||
-                                        clicked == SettingsRoute.Storage ||
-                                        clicked == SettingsRoute.HomeScreen ||
-                                        clicked == SettingsRoute.Updates ||
-                                        clicked == SettingsRoute.Routes ||
-                                        clicked == SettingsRoute.AdBlock ||
-                                        clicked == SettingsRoute.About
-                                    ) {
-                                        settingsRoute = clicked
-                                    }
-                                },
-                                version = container.currentVersion,
-                                onReportProblem = {
-                                    openExternalLink(
-                                        context,
-                                        context.getString(R.string.link_telegram_group),
-                                        noBrowser,
-                                    )
-                                },
-                                onInviteFriends = {
-                                    shareApp(context, context.getString(R.string.settings_more_invite_message))
-                                },
-                            )
-                        } else if (route == SettingsRoute.Appearance) {
-                            AppearanceRoute(
-                                viewModel = appearanceViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.Security) {
-                            SecurityRoute(
-                                viewModel = securityViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.Notifications) {
-                            NotificationsRoute(
-                                viewModel = notificationsViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.TrafficBubble) {
-                            TrafficBubbleRoute(
-                                viewModel = trafficBubbleViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.Backup) {
-                            BackupRoute(
-                                viewModel = backupViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.Storage) {
-                            StorageRoute(
-                                viewModel = storageViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.HomeScreen) {
-                            HomeScreenSettingsRoute(
-                                viewModel = homeScreenSettingsViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.Updates) {
-                            UpdatesRoute(
-                                viewModel = updatesViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.Routes) {
-                            RoutesRoute(
-                                viewModel = routesViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.AdBlock) {
-                            AdBlockRoute(
-                                viewModel = adBlockViewModel(container),
-                                onBack = { settingsRoute = null },
-                            )
-                        } else if (route == SettingsRoute.About) {
-                            AboutScreen(
-                                version = container.currentVersion,
-                                onOpenCompany = {
-                                    openExternalLink(
-                                        context,
-                                        context.getString(R.string.link_github_profile),
-                                        noBrowser,
-                                    )
-                                },
-                                onOpenRate = {
-                                    openExternalLink(
-                                        context,
-                                        context.getString(R.string.link_github_repo),
-                                        noBrowser,
-                                    )
-                                },
-                                onOpenTelegramGroup = {
-                                    openExternalLink(
-                                        context,
-                                        context.getString(R.string.link_telegram_group),
-                                        noBrowser,
-                                    )
-                                },
-                                onOpenTelegramChannel = {
-                                    openExternalLink(
-                                        context,
-                                        context.getString(R.string.link_telegram_channel),
-                                        noBrowser,
-                                    )
-                                },
-                                onBack = { settingsRoute = null },
-                            )
-                        }
-                    }
+                    MainTab.Settings -> SettingsNavigation(
+                        container = container,
+                        currentRoute = settingsRoute,
+                        onRouteChange = { settingsRoute = it },
+                    )
 
-                    MainTab.Profiles -> ConfigsScreen(
-                        vm = homeViewModel(container),
+                    MainTab.Profiles -> ConfigsRoute(
+                        container = container,
                         onImport = { tab = MainTab.Import },
                     )
 
-                    MainTab.Import -> ImportScreen(
-                        vm = importViewModel(container),
+                    MainTab.Import -> ImportRoute(
+                        container = container,
                         onDone = { tab = MainTab.Home },
                     )
                 }
@@ -431,178 +230,3 @@ private fun openRelease(context: Context, url: String) {
         AppLog.w("Actualizar", context.getString(R.string.update_no_browser))
     }
 }
-
-/** «Invitar amigos»: comparte el enlace de la última release por cualquier app del sistema. */
-private fun shareApp(context: Context, message: String) {
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, message)
-    }
-    try {
-        context.startActivity(Intent.createChooser(intent, null))
-    } catch (e: ActivityNotFoundException) {
-        AppLog.w("Más", "No se encontró ninguna app para compartir el enlace")
-    }
-}
-
-@Composable
-private fun statsViewModel(container: AppContainer): StatsViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer { StatsViewModel(container.configStore, container.tunnelManager) }
-    },
-)
-
-@Composable
-private fun appearanceViewModel(container: AppContainer): AppearanceViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer { AppearanceViewModel(container.appSettings) }
-    },
-)
-
-@Composable
-private fun securityViewModel(container: AppContainer): SecurityViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer { SecurityViewModel(container.appSettings) }
-    },
-)
-
-/**
- * El permiso de notificaciones lo decide el sistema: se lee al construir el estado
- * y al volver a la app, no se guarda en ajustes.
- */
-@Composable
-private fun notificationsViewModel(container: AppContainer): NotificationsViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer {
-            NotificationsViewModel(container.appSettings) {
-                ContextCompat.checkSelfPermission(
-                    container.appContext,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
-            }
-        }
-    },
-)
-
-/**
- * El permiso de superposición lo concede el sistema (API 23+): se lee al construir
- * el estado y al volver a la app, no se guarda en ajustes.
- */
-@Composable
-private fun trafficBubbleViewModel(container: AppContainer): TrafficBubbleViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer {
-            TrafficBubbleViewModel(container.appSettings) {
-                Settings.canDrawOverlays(container.appContext)
-            }
-        }
-    },
-)
-
-@Composable
-private fun backupViewModel(container: AppContainer): BackupViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer { BackupViewModel(container.configStore, container.appSettings) }
-    },
-)
-
-/**
- * Almacenamiento: el tamaño se mide al entrar, no en vivo. El registro y la caché
- * cambian cuando el usuario los borra, y eso ya refresca el resumen.
- */
-@Composable
-private fun homeScreenSettingsViewModel(container: AppContainer): HomeScreenSettingsViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer { HomeScreenSettingsViewModel(container.appSettings) }
-    },
-)
-
-@Composable
-private fun routesViewModel(container: AppContainer): RoutesViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer { RoutesViewModel(container.appSettings) }
-    },
-)
-
-/**
- * Actualizaciones: la comprobación entra por constructor para que el ViewModel no
- * dependa de Android.
- */
-@Composable
-private fun updatesViewModel(container: AppContainer): UpdatesViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer {
-            UpdatesViewModel(
-                appSettings = container.appSettings,
-                stateStore = container.updateStateStore,
-                currentVersion = container.currentVersion,
-                checkForUpdates = { container.checkForUpdates(force = true) },
-            )
-        }
-    },
-)
-
-@Composable
-private fun adBlockViewModel(container: AppContainer): AdBlockViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer { AdBlockViewModel(container.appSettings) }
-    },
-)
-
-@Composable
-private fun storageViewModel(container: AppContainer): StorageViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer {
-            StorageViewModel(
-                sizes = {
-                    StorageSizes.read(
-                        configsDir = File(container.appContext.filesDir, "configs"),
-                        cacheDir = container.appContext.cacheDir,
-                    )
-                },
-                onClearLog = { AppLog.clear() },
-                onClearCache = {
-                    container.configStore.clearGeoCache()
-                    emptyDir(container.appContext.cacheDir)
-                },
-                onWipeAll = { container.wipeAll().isSuccess },
-            )
-        }
-    },
-)
-
-@Composable
-private fun homeViewModel(container: AppContainer): HomeViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer {
-            HomeViewModel(
-                container.configStore,
-                container.tunnelManager,
-                container.tunnelConnector,
-                container.configTextReader,
-                container.serverLocator,
-            )
-        }
-    },
-)
-
-@Composable
-private fun countryPingViewModel(container: AppContainer): CountryPingViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer {
-            CountryPingViewModel(
-                store = container.configStore,
-                tunnelManager = container.tunnelManager,
-                countryRepository = container.countryRepository,
-                pingRepository = container.pingRepository,
-            )
-        }
-    },
-)
-
-@Composable
-private fun importViewModel(container: AppContainer): ImportViewModel = viewModel(
-    factory = viewModelFactory {
-        initializer { ImportViewModel(container.configImporter, container.configStore) }
-    },
-)

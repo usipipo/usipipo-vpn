@@ -5,14 +5,20 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.isActive
 
 /**
  * `null` = leer el ajuste del sistema; un valor fijo permite previsualizar ambos modos
@@ -63,3 +69,60 @@ fun effectiveReduceMotion(animationsEnabled: Boolean, systemReducesMotion: Boole
 @Composable
 fun rememberEffectiveReduceMotion(animationsEnabled: Boolean): Boolean =
     effectiveReduceMotion(animationsEnabled, rememberReduceMotion())
+
+/**
+ * Tiempos y resortes del movimiento de la app.
+ *
+ * Un solo sitio decide cuánto dura cada transición: las duraciones en línea se
+ * toleran en el código viejo, pero el código nuevo usa estas constantes.
+ */
+object MotionTokens {
+    /** Transiciones cortas: iconos que cambian de estado. */
+    const val FAST = 150
+
+    /** Transiciones normales: colores y Crossfade. */
+    const val NORMAL = 300
+
+    /** Transiciones largas: entrances de pantalla. */
+    const val SLOW = 500
+
+    /** Rebote del pop: damping bajo = rebote visible, sin ser un muelle. */
+    const val POP_DAMPING_RATIO = 0.5f
+
+    /** Rigidez del pop: más alta, más rápido. */
+    const val POP_STIFFNESS = 400f
+
+    /** Duración efectiva: cero si el movimiento está reducido. */
+    fun duration(baseMillis: Int, reduceMotion: Boolean): Int =
+        if (reduceMotion) 0 else baseMillis
+}
+
+/**
+ * Progreso infinito (de 0 a 1) que se congela cuando la app pasa a segundo plano.
+ *
+ * `cycleMillis` es la duración de un tramo: con `reverse` el progreso hace el viaje
+ * de ida y vuelta (respiración, dos tramos) y sin él vuelve a 0 al terminar (ondas,
+ * un tramo). Al pausar, el bucle se cancela y la animación retoma desde el valor
+ * congelado al volver, sin dar un salto.
+ */
+@Composable
+fun rememberInfiniteProgress(
+    cycleMillis: Int,
+    running: Boolean = true,
+    reverse: Boolean = false,
+    easing: Easing = LinearEasing,
+): Float {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(cycleMillis, running, reverse, easing) {
+        if (!running) return@LaunchedEffect
+        while (isActive) {
+            progress.animateTo(1f, tween<Float>(cycleMillis, easing = easing))
+            if (reverse) {
+                progress.animateTo(0f, tween<Float>(cycleMillis, easing = easing))
+            } else {
+                progress.snapTo(0f)
+            }
+        }
+    }
+    return progress.value
+}

@@ -3,6 +3,10 @@ package com.usipipo.vpn.ui.settings.appearance
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.usipipo.vpn.AppContainer
 
 /**
  * Enruta la subpantalla de Apariencia con su ViewModel: mantiene el estado vivo
@@ -10,20 +14,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
  */
 @Composable
 fun AppearanceRoute(
-    viewModel: AppearanceViewModel,
+    container: AppContainer,
     onBack: () -> Unit,
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val vm = viewModel<AppearanceViewModel>(
+        factory = viewModelFactory { initializer { AppearanceViewModel(container.appSettings) } },
+    )
+    val state by vm.uiState.collectAsStateWithLifecycle()
 
     AppearanceScreen(
         themeMode = state.themeMode,
         animationsEnabled = state.animationsEnabled,
         palette = state.palette,
         dynamicColor = state.dynamicColor,
-        onThemeModeChange = viewModel::setThemeMode,
-        onAnimationsChange = viewModel::setAnimationsEnabled,
-        onPaletteChange = viewModel::setPalette,
-        onDynamicColorChange = viewModel::setDynamicColor,
+        onThemeModeChange = vm::setThemeMode,
+        onAnimationsChange = vm::setAnimationsEnabled,
+        onPaletteChange = vm::setPalette,
+        onDynamicColorChange = vm::setDynamicColor,
         onBack = onBack,
     )
 }

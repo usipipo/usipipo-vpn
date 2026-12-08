@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -201,10 +202,12 @@ private fun GradientLayer(top: Color, bottom: Color, reduceMotion: Boolean) {
     val spec = tween<Color>(durationMillis = 600)
     val animatedTop = if (reduceMotion) top else animateColorAsState(top, spec, label = "atmosphereTop").value
     val animatedBottom = if (reduceMotion) bottom else animateColorAsState(bottom, spec, label = "atmosphereBottom").value
+    // Parada intermedia: da profundidad al degradado sin añadir tokens.
+    val medio = lerp(animatedTop, animatedBottom, 0.55f)
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(animatedTop, animatedBottom))),
+            .background(Brush.verticalGradient(listOf(animatedTop, medio, animatedBottom))),
     )
 }
 

@@ -7,12 +7,8 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,13 +48,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.usipipo.vpn.R
 import com.usipipo.vpn.domain.TunnelState
 import com.usipipo.vpn.domain.isActive
 import com.usipipo.vpn.ui.theme.AtmospherePhase
 import com.usipipo.vpn.ui.theme.LocalReduceMotion
 import com.usipipo.vpn.ui.theme.LocalStatusColors
+import com.usipipo.vpn.ui.theme.MotionTokens
 import com.usipipo.vpn.ui.theme.UsipipoTheme
+import com.usipipo.vpn.ui.theme.rememberInfiniteProgress
 import com.usipipo.vpn.ui.theme.atmospherePhase
 import com.usipipo.vpn.ui.theme.rememberReduceMotion
 
@@ -80,6 +82,24 @@ fun ConnectButton(
     )
     val actionLabel = stringResource(if (state.isActive) R.string.disconnect else R.string.connect)
     val reduceMotion = rememberReduceMotion()
+    // Las animaciones infinitas se congelan en segundo plano: al volver, el bucle retoma
+    // desde el valor congelado en lugar de dar un salto.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var enPrimerPlano by remember {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> enPrimerPlano = true
+                Lifecycle.Event.ON_PAUSE -> enPrimerPlano = false
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val animacionActiva = enPrimerPlano && !reduceMotion
     val phase = atmospherePhase(state)
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
@@ -125,11 +145,11 @@ fun ConnectButton(
             .graphicsLayer { translationX = offsetX.value },
         contentAlignment = Alignment.Center,
     ) {
-        Halo(color = container, phase = phase, reduceMotion = reduceMotion)
-        if (phase == AtmospherePhase.Drifting && !reduceMotion) {
+        Halo(color = container, phase = phase, reduceMotion = reduceMotion, running = animacionActiva)
+        if (phase == AtmospherePhase.Drifting && animacionActiva) {
             ExpandingRing(color = container)
         }
-        if (phase == AtmospherePhase.Flowing && !reduceMotion) {
+        if (phase == AtmospherePhase.Flowing && animacionActiva) {
             ConnectionWaves(color = container)
         }
         Surface(
@@ -158,7 +178,13 @@ fun ConnectButton(
                         if (reduceMotion) {
                             EnterTransition.None togetherWith ExitTransition.None
                         } else {
-                            (fadeIn(tween(200)) + scaleIn(tween(200), initialScale = 0.8f))
+                            (fadeIn(tween(200)) + scaleIn(
+                                animationSpec = spring<Float>(
+                                    dampingRatio = MotionTokens.POP_DAMPING_RATIO,
+                                    stiffness = MotionTokens.POP_STIFFNESS,
+                                ),
+                                initialScale = 0.8f,
+                            ))
                                 .togetherWith(
                                     fadeOut(tween(200)) + scaleOut(tween(200), targetScale = 0.8f),
                                 )
@@ -179,51 +205,38 @@ fun ConnectButton(
     }
 }
 
-/** Halo que respira tras el botón; con `reduceMotion` queda estático y no se crea ninguna transición infinita. */
+/** Halo que respira tras el botón; con `reduceMotion` o en segundo plano queda estático y no se crea ninguna transición infinita. */
 @Composable
-private fun Halo(color: Color, phase: AtmospherePhase, reduceMotion: Boolean) {
+private fun Halo(color: Color, phase: AtmospherePhase, reduceMotion: Boolean, running: Boolean) {
     // Valores estáticos: los de Calm, salvo Flowing (respiración detenida en su punto alto).
     val staticScale = if (phase == AtmospherePhase.Flowing) 1.04f else 1f
     val staticAlpha = if (phase == AtmospherePhase.Flowing) 0.65f else 0.35f
 
     val scale: Float
     val alpha: Float
-    if (reduceMotion || phase == AtmospherePhase.Calm || phase == AtmospherePhase.Alert) {
+    if (reduceMotion || !running || phase == AtmospherePhase.Calm || phase == AtmospherePhase.Alert) {
         scale = staticScale
         alpha = staticAlpha
     } else if (phase == AtmospherePhase.Drifting) {
-        val transition = rememberInfiniteTransition(label = "halo")
-        scale = transition.animateFloat(
-            initialValue = 1f,
-            targetValue = 1.14f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "haloScale",
-        ).value
+        // Respiración corta: sube y baja en un ciclo de 1.2 s.
+        val progress = rememberInfiniteProgress(
+            cycleMillis = 1200,
+            running = running,
+            reverse = true,
+            easing = FastOutSlowInEasing,
+        )
+        scale = 1f + 0.14f * progress
         alpha = 0.35f
     } else {
         // Flowing: respiración lenta de escala y opacidad.
-        val transition = rememberInfiniteTransition(label = "halo")
-        scale = transition.animateFloat(
-            initialValue = 1f,
-            targetValue = 1.04f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 4000, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "haloScale",
-        ).value
-        alpha = transition.animateFloat(
-            initialValue = 0.50f,
-            targetValue = 0.65f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 4000, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "haloAlpha",
-        ).value
+        val progress = rememberInfiniteProgress(
+            cycleMillis = 4000,
+            running = running,
+            reverse = true,
+            easing = FastOutSlowInEasing,
+        )
+        scale = 1f + 0.04f * progress
+        alpha = 0.50f + 0.15f * progress
     }
 
     Box(
@@ -254,15 +267,7 @@ internal fun waveFraction(progress: Float, index: Int, count: Int): Float =
  */
 @Composable
 private fun ConnectionWaves(color: Color) {
-    val progress = rememberInfiniteTransition(label = "waves").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = WAVE_PERIOD_MS, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "wavesProgress",
-    )
+    val progress = rememberInfiniteProgress(cycleMillis = WAVE_PERIOD_MS)
     Box(
         modifier = Modifier
             .size(200.dp)
@@ -270,7 +275,7 @@ private fun ConnectionWaves(color: Color) {
                 val start = WAVE_START_RADIUS.toPx()
                 val end = WAVE_END_RADIUS.toPx()
                 repeat(WAVE_COUNT) { index ->
-                    val t = waveFraction(progress.value, index, WAVE_COUNT)
+                    val t = waveFraction(progress, index, WAVE_COUNT)
                     drawCircle(
                         color = color.copy(alpha = 0.5f * (1f - t)),
                         radius = start + (end - start) * t,
@@ -284,15 +289,7 @@ private fun ConnectionWaves(color: Color) {
 /** Aro que se expande y se desvanece mientras conecta; solo con `Drifting` y sin `reduceMotion`. */
 @Composable
 private fun ExpandingRing(color: Color) {
-    val progress by rememberInfiniteTransition(label = "ring").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "ringProgress",
-    )
+    val progress = rememberInfiniteProgress(cycleMillis = 1200)
     Box(
         modifier = Modifier
             .size(168.dp)

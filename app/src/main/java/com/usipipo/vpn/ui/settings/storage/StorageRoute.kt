@@ -5,7 +5,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.usipipo.vpn.AppContainer
 import com.usipipo.vpn.R
+import com.usipipo.vpn.data.emptyDir
+import com.usipipo.vpn.diagnostics.AppLog
+import java.io.File
 
 /**
  * Subpantalla de Almacenamiento con su ViewModel.
@@ -14,10 +21,30 @@ import com.usipipo.vpn.R
  */
 @Composable
 fun StorageRoute(
-    viewModel: StorageViewModel,
+    container: AppContainer,
     onBack: () -> Unit,
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val vm = viewModel<StorageViewModel>(
+        factory = viewModelFactory {
+            initializer {
+                StorageViewModel(
+                    sizes = {
+                        StorageSizes.read(
+                            configsDir = File(container.appContext.filesDir, "configs"),
+                            cacheDir = container.appContext.cacheDir,
+                        )
+                    },
+                    onClearLog = { AppLog.clear() },
+                    onClearCache = {
+                        container.configStore.clearGeoCache()
+                        emptyDir(container.appContext.cacheDir)
+                    },
+                    onWipeAll = { container.wipeAll().isSuccess },
+                )
+            }
+        },
+    )
+    val state by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     StorageScreen(
@@ -28,11 +55,11 @@ fun StorageRoute(
         wipeWord = state.wipeWord,
         wipeReady = state.wipeReady,
         message = messageText(context, state.message),
-        onClearLog = viewModel::clearLog,
-        onClearCache = viewModel::clearCache,
-        onWipeWordChange = viewModel::onWipeWordChange,
-        onWipeAll = viewModel::wipeAll,
-        onMessageShown = viewModel::consumeMessage,
+        onClearLog = vm::clearLog,
+        onClearCache = vm::clearCache,
+        onWipeWordChange = vm::onWipeWordChange,
+        onWipeAll = vm::wipeAll,
+        onMessageShown = vm::consumeMessage,
         onBack = onBack,
     )
 }

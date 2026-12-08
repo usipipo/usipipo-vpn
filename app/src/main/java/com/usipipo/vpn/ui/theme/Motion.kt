@@ -5,6 +5,10 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -13,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.isActive
 
 /**
  * `null` = leer el ajuste del sistema; un valor fijo permite previsualizar ambos modos
@@ -89,4 +94,34 @@ object MotionTokens {
     /** Duración efectiva: cero si el movimiento está reducido. */
     fun duration(baseMillis: Int, reduceMotion: Boolean): Int =
         if (reduceMotion) 0 else baseMillis
+}
+
+/**
+ * Progreso infinito (de 0 a 1) que se congela cuando la app pasa a segundo plano.
+ *
+ * `cycleMillis` es la duración de un tramo: con `reverse` el progreso hace el viaje
+ * de ida y vuelta (respiración, dos tramos) y sin él vuelve a 0 al terminar (ondas,
+ * un tramo). Al pausar, el bucle se cancela y la animación retoma desde el valor
+ * congelado al volver, sin dar un salto.
+ */
+@Composable
+fun rememberInfiniteProgress(
+    cycleMillis: Int,
+    running: Boolean = true,
+    reverse: Boolean = false,
+    easing: Easing = LinearEasing,
+): Float {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(cycleMillis, running, reverse, easing) {
+        if (!running) return@LaunchedEffect
+        while (isActive) {
+            progress.animateTo(1f, tween<Float>(cycleMillis, easing = easing))
+            if (reverse) {
+                progress.animateTo(0f, tween<Float>(cycleMillis, easing = easing))
+            } else {
+                progress.snapTo(0f)
+            }
+        }
+    }
+    return progress.value
 }

@@ -1,6 +1,15 @@
 package com.usipipo.vpn.ui.components
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -18,6 +27,8 @@ import com.usipipo.vpn.ui.nav.iconRes
 import com.usipipo.vpn.ui.nav.labelRes
 import com.usipipo.vpn.ui.nav.selectedIconRes
 import com.usipipo.vpn.ui.theme.LocalBottomBarColors
+import com.usipipo.vpn.ui.theme.MotionTokens
+import com.usipipo.vpn.ui.theme.rememberReduceMotion
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 
 /**
@@ -25,7 +36,7 @@ import com.usipipo.vpn.ui.theme.UsipipoTheme
  * siempre visible, icono de contorno en las inactivas y relleno en la activa.
  *
  * El icono y la etiqueta activos usan `onPrimaryContainer` sobre `primaryContainer`: es el
- * par con contraste suficiente en las seis paletas (el token `bottomBarActive` en Ámbar
+ * par con contraste suficiente en las ocho paletas (el token `bottomBarActive` en Ámbar
  * claro sobre la píldora daba 2,59:1). El fondo y el color inactivo siguen siendo de la paleta.
  */
 @Composable
@@ -36,6 +47,7 @@ fun UsipipoBottomBar(
 ) {
     val bar = LocalBottomBarColors.current
     val scheme = MaterialTheme.colorScheme
+    val reduceMotion = rememberReduceMotion()
     NavigationBar(
         modifier = modifier,
         containerColor = bar.container,
@@ -46,11 +58,26 @@ fun UsipipoBottomBar(
                 selected = selected,
                 onClick = { onTabClick(entry) },
                 icon = {
-                    Icon(
-                        painter = painterResource(if (selected) entry.selectedIconRes else entry.iconRes),
-                        // La etiqueta ya está a la vista: TalkBack no debe leerla dos veces.
-                        contentDescription = null,
-                    )
+                    AnimatedContent(
+                        targetState = selected,
+                        transitionSpec = {
+                            if (reduceMotion) {
+                                EnterTransition.None togetherWith ExitTransition.None
+                            } else {
+                                (fadeIn(tween(MotionTokens.FAST)) + scaleIn(tween(MotionTokens.FAST), initialScale = 0.85f))
+                                    .togetherWith(
+                                        fadeOut(tween(MotionTokens.FAST)) + scaleOut(tween(MotionTokens.FAST), targetScale = 0.85f),
+                                    )
+                            }
+                        },
+                        label = "navIcon",
+                    ) { isSelected ->
+                        Icon(
+                            painter = painterResource(if (isSelected) entry.selectedIconRes else entry.iconRes),
+                            // La etiqueta ya está a la vista: TalkBack no debe leerla dos veces.
+                            contentDescription = null,
+                        )
+                    }
                 },
                 label = { Text(stringResource(entry.labelRes)) },
                 alwaysShowLabel = true,

@@ -59,6 +59,7 @@ import com.usipipo.vpn.ui.theme.LocalReduceMotion
 import com.usipipo.vpn.ui.theme.LocalStatusColors
 import com.usipipo.vpn.ui.theme.MotionTokens
 import com.usipipo.vpn.ui.theme.UsipipoTheme
+import com.usipipo.vpn.ui.theme.rememberInfiniteProgress
 import com.usipipo.vpn.ui.theme.atmospherePhase
 import com.usipipo.vpn.ui.theme.rememberReduceMotion
 

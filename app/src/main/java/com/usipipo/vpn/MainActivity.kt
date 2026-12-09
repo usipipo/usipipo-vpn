@@ -39,7 +39,7 @@ class MainActivity : FragmentActivity() {
                 )
                 onDispose { }
             }
-            var mostrarSplash by remember { mutableStateOf(true) }
+            var mostrarSplash: Boolean by remember { mutableStateOf(true) }
             UsipipoTheme(
                 darkTheme = dark,
                 palette = appearance.palette,

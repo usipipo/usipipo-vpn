@@ -5,6 +5,8 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -15,7 +17,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.TransitionSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.RepeatMode
@@ -120,9 +121,9 @@ fun <T> fadeScaleTransitionSpec(
     animationSpec: FiniteAnimationSpec<Float>? = null,
     initialScale: Float = 0.85f,
     targetScale: Float = 0.85f,
-): (T, T) -> TransitionSpec<T> {
+): AnimatedContentTransitionScope<T>.() -> ContentTransform {
     val reduceMotion = rememberReduceMotion()
-    return { _, _ ->
+    return {
         if (reduceMotion) {
             EnterTransition.None togetherWith ExitTransition.None
         } else {

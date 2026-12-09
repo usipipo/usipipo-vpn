@@ -7,12 +7,6 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +41,6 @@ import com.usipipo.vpn.ui.nav.MainTab
 import com.usipipo.vpn.ui.nav.backTarget
 import com.usipipo.vpn.ui.settings.SettingsNavigation
 import com.usipipo.vpn.ui.settings.SettingsRoute
-import com.usipipo.vpn.ui.theme.rememberReduceMotion
 import com.usipipo.vpn.ui.update.UpdateDialog
 import com.usipipo.vpn.update.UpdateFlow
 import com.usipipo.vpn.update.UpdatePhase
@@ -104,8 +97,6 @@ fun UsipipoRoot(
     BackHandler(enabled = showDetails) { showDetails = false }
     BackHandler(enabled = settingsRoute != null) { settingsRoute = null }
 
-    val reduceMotion = rememberReduceMotion()
-
     Box(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
     ) {
@@ -119,14 +110,7 @@ fun UsipipoRoot(
                 // Sin weight(1f) cada pantalla, que usa fillMaxSize(), se come todo el
                 // alto de la columna y la barra inferior se queda con altura cero.
                 modifier = Modifier.weight(1f),
-                transitionSpec = {
-                    if (reduceMotion) {
-                        EnterTransition.None togetherWith ExitTransition.None
-                    } else {
-                        fadeIn(animationSpec = tween(durationMillis = 250)) togetherWith
-                            fadeOut(animationSpec = tween(durationMillis = 250))
-                    }
-                },
+                transitionSpec = fadeScaleTransitionSpec(durationMillis = 250),
                 label = "tab",
             ) { target ->
                 when (target) {

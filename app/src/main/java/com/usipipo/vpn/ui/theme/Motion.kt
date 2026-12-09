@@ -5,8 +5,17 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.TransitionSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.RepeatMode
@@ -96,6 +105,32 @@ object MotionTokens {
     /** Duración efectiva: cero si el movimiento está reducido. */
     fun duration(baseMillis: Int, reduceMotion: Boolean): Int =
         if (reduceMotion) 0 else baseMillis
+}
+
+/**
+ * Transición compartida (fade + scale) para AnimatedContent. Un solo sitio decide
+ * la duración y el comportamiento con movimiento reducido.
+ *
+ * `animationSpec` permite cambiar solo la curva/duración (p. ej. un spring) sin
+ * tocar el esqueleto de la transición.
+ */
+@Composable
+fun <T> fadeScaleTransitionSpec(
+    durationMillis: Int = MotionTokens.NORMAL,
+    animationSpec: FiniteAnimationSpec<Float>? = null,
+    initialScale: Float = 0.85f,
+    targetScale: Float = 0.85f,
+): (T, T) -> TransitionSpec<T> {
+    val reduceMotion = rememberReduceMotion()
+    return { _, _ ->
+        if (reduceMotion) {
+            EnterTransition.None togetherWith ExitTransition.None
+        } else {
+            val spec = animationSpec ?: tween(durationMillis)
+            (fadeIn(spec) + scaleIn(spec, initialScale = initialScale))
+                .togetherWith(fadeOut(spec) + scaleOut(spec, targetScale = targetScale))
+        }
+    }
 }
 
 /**

@@ -34,7 +34,7 @@ class EncryptedFileConfigStoreProfilesTest {
         val saved = store.add("Casa", "contenido").getOrThrow()
 
         val indexFile = File(tmp.root, "configs/index.json")
-        val index = assertNotNull(indexFile.readText().takeIf { it.isNotEmpty() })
+        val index = indexFile.readText().takeIf { it.isNotEmpty() } ?: error("index vacio")
         assertTrue(index.contains(saved.id))
         assertTrue(index.contains("Casa"))
         assertEquals(saved.id, store.lastUsedId.value)

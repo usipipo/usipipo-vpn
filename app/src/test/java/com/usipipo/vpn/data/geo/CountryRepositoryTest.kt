@@ -162,9 +162,7 @@ class CountryRepositoryTest {
         val http = FakeHttp { throw java.net.SocketTimeoutException("timeout") }
         val repo = CountryRepository(store, http)
 
-        coroutineScope {
-            repeat(20) { launch { repo.countryFor("c1", "1.2.3.4") } }
-        }
+        repeat(20) { launch { repo.countryFor("c1", "1.2.3.4") } }
 
         // Sin corrupción de mapas: el perfil debe haber entrado en enfriamiento.
         val after = repo.countryFor("c1", "1.2.3.4")

@@ -21,6 +21,7 @@ import com.usipipo.vpn.ui.nav.selectedIconRes
 import com.usipipo.vpn.ui.theme.LocalBottomBarColors
 import com.usipipo.vpn.ui.theme.MotionTokens
 import com.usipipo.vpn.ui.theme.UsipipoTheme
+import com.usipipo.vpn.ui.theme.fadeScaleTransitionSpec
 
 /**
  * Barra inferior con las cuatro pestañas principales: píldora tonal tras la activa, etiqueta

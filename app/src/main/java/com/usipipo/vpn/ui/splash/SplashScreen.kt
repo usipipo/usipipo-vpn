@@ -1,7 +1,7 @@
 package com.usipipo.vpn.ui.splash
 
 import android.content.res.Configuration
-import androidx.compose.animation.animateFloatAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -28,8 +30,8 @@ import com.usipipo.vpn.ui.components.AppLogo
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 
 private const val SPLASH_MILLIS = 2000
-private const val LOGO_SIZE = 104.dp
-private const val BAR_WIDTH = 300.dp
+private val LOGO_SIZE = 104.dp
+private val BAR_WIDTH = 300.dp
 
 /**
  * Pantalla de carga al arrancar: logo, titular, subtitulo y barra de progreso.
@@ -42,7 +44,6 @@ private const val BAR_WIDTH = 300.dp
 fun SplashScreen(onFinished: () -> Unit) {
     val progress by animateFloatAsState(
         targetValue = 1f,
-        initialValue = 0f,
         animationSpec = tween(durationMillis = SPLASH_MILLIS),
         label = "splashProgress",
     )

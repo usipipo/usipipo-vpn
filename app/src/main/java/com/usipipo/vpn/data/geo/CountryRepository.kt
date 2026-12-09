@@ -141,7 +141,7 @@ class CountryRepository(
     }
 
     /** Suma un fallo del perfil y activa el enfriamiento si son varios seguidos. */
-    private fun registerFailure(configId: String) = stateMutex.withLock {
+    private suspend fun registerFailure(configId: String) = stateMutex.withLock {
         val failures = (consecutiveFailures[configId] ?: 0) + 1
         consecutiveFailures[configId] = failures
         if (failures >= FAILURES_BEFORE_COOLDOWN) {

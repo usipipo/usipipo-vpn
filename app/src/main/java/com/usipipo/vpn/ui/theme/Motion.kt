@@ -149,12 +149,11 @@ fun rememberInfiniteProgress(
     easing: Easing = LinearEasing,
 ): State<Float> {
     return animateFloatAsState(
-        initialValue = 0f,
         targetValue = if (running) 1f else 0f,
         animationSpec = if (running) {
             infiniteRepeatable(
                 animation = tween(durationMillis = cycleMillis, easing = easing),
-                repeatMode = if (reverse) RepeatMode.REVERSE else RepeatMode.RESTART,
+                repeatMode = if (reverse) RepeatMode.Reverse else RepeatMode.Restart,
             )
         } else {
             tween(durationMillis = 0)

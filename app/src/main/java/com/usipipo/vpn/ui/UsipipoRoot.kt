@@ -41,6 +41,7 @@ import com.usipipo.vpn.ui.nav.MainTab
 import com.usipipo.vpn.ui.nav.backTarget
 import com.usipipo.vpn.ui.settings.SettingsNavigation
 import com.usipipo.vpn.ui.settings.SettingsRoute
+import com.usipipo.vpn.ui.theme.fadeScaleTransitionSpec
 import com.usipipo.vpn.ui.update.UpdateDialog
 import com.usipipo.vpn.update.UpdateFlow
 import com.usipipo.vpn.update.UpdatePhase

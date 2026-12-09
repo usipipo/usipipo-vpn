@@ -3,11 +3,13 @@ package com.usipipo.vpn.data
 import com.usipipo.vpn.domain.CountryInfo
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 
 /** Operaciones del almacén que hasta ahora no tenían cobertura propia. */
 class EncryptedFileConfigStoreProfilesTest {
@@ -23,6 +25,19 @@ class EncryptedFileConfigStoreProfilesTest {
 
         assertEquals("contenido", store.readText(saved.id))
         assertEquals(listOf("Casa"), store.configs.value.map { it.name })
+    }
+
+    @Test
+    fun `anadir persiste el indice en disco ademas de en memoria`() = runTest {
+        val store = store()
+
+        val saved = store.add("Casa", "contenido").getOrThrow()
+
+        val indexFile = File(tmp.root, "configs/index.json")
+        val index = indexFile.readText().takeIf { it.isNotEmpty() } ?: error("index vacio")
+        assertTrue(index.contains(saved.id))
+        assertTrue(index.contains("Casa"))
+        assertEquals(saved.id, store.lastUsedId.value)
     }
 
     @Test

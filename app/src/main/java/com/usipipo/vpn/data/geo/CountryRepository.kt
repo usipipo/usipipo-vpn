@@ -6,6 +6,8 @@ import com.usipipo.vpn.domain.CountryInfo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -31,6 +33,9 @@ class CountryRepository(
 
     /** Caché válida durante 30 días. */
     private val cacheTtlMs: Long = 30L * 24 * 60 * 60 * 1000
+
+    /** Serializa lecturas y escrituras del estado de enfriamiento y fallos. */
+    private val stateMutex = Mutex()
 
     /** Momento (reloj de pared) hasta el que no se vuelve a consultar tras un 429. */
     private var nextQueryAllowedAt: Long = 0L
@@ -61,10 +66,11 @@ class CountryRepository(
 
         cached(configId, ip)?.let { return it }
 
-        if (now() < nextQueryAllowedAt) return failed(ip)
-
-        val cooling = cooldownUntil[configId]
-        if (cooling != null && now() < cooling) return failed(ip)
+        stateMutex.withLock {
+            if (now() < nextQueryAllowedAt) return failed(ip)
+            val cooling = cooldownUntil[configId]
+            if (cooling != null && now() < cooling) return failed(ip)
+        }
 
         return query(configId, ip)
     }
@@ -102,8 +108,10 @@ class CountryRepository(
                     return info
                 }
                 store.updateCountry(configId, info)
-                consecutiveFailures.remove(configId)
-                cooldownUntil.remove(configId)
+                stateMutex.withLock {
+                    consecutiveFailures.remove(configId)
+                    cooldownUntil.remove(configId)
+                }
                 return info
             } catch (e: RateLimitedException) {
                 nextQueryAllowedAt = now() + e.retryAfterSeconds * 1000
@@ -133,7 +141,7 @@ class CountryRepository(
     }
 
     /** Suma un fallo del perfil y activa el enfriamiento si son varios seguidos. */
-    private fun registerFailure(configId: String) {
+    private suspend fun registerFailure(configId: String) = stateMutex.withLock {
         val failures = (consecutiveFailures[configId] ?: 0) + 1
         consecutiveFailures[configId] = failures
         if (failures >= FAILURES_BEFORE_COOLDOWN) {

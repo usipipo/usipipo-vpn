@@ -54,9 +54,11 @@ class EncryptedFileConfigStore(
                     val id = UUID.randomUUID().toString()
                     fileFor(id).writeBytes(crypto.encrypt(configText.toByteArray(Charsets.UTF_8)))
                     val saved = SavedConfig(id = id, name = clean)
+                    // Índice en disco ANTES de mutar la memoria: si la persistencia falla,
+                    // memoria y disco quedan coherentes (el perfil no existe en ninguno).
+                    writeIndex(_configs.value + saved, id)
                     _configs.value = _configs.value + saved
                     _lastUsedId.value = id
-                    persistIndex()
                     saved
                 }.onFailure { AppLog.e("Almacen", "No se pudo guardar la configuración", it) }
             }
@@ -140,9 +142,10 @@ class EncryptedFileConfigStore(
         countryFetchedAt = optLong(KEY_COUNTRY_FETCHED_AT, -1).takeIf { it >= 0 },
     )
 
-    private fun persistIndex() {
+    /** Escribe el índice en disco de forma atómica (fichero tmp + rename). */
+    private fun writeIndex(configs: List<SavedConfig>, lastUsedId: String?) {
         val array = JSONArray()
-        _configs.value.forEach {
+        configs.forEach {
             array.put(
                 JSONObject()
                     .put(KEY_ID, it.id)
@@ -155,7 +158,7 @@ class EncryptedFileConfigStore(
             )
         }
         val root = JSONObject().put(KEY_CONFIGS, array)
-        _lastUsedId.value?.let { root.put(KEY_LAST_USED, it) }
+        lastUsedId?.let { root.put(KEY_LAST_USED, it) }
 
         val tmp = File(dir, "index.json.tmp")
         tmp.writeText(root.toString())
@@ -165,6 +168,10 @@ class EncryptedFileConfigStore(
             StandardCopyOption.REPLACE_EXISTING,
             StandardCopyOption.ATOMIC_MOVE,
         )
+    }
+
+    private fun persistIndex() {
+        writeIndex(_configs.value, _lastUsedId.value)
     }
 
     override suspend fun setFavorite(id: String, favorite: Boolean) {

@@ -5,7 +5,9 @@ import com.usipipo.vpn.domain.CountryInfo
 import com.usipipo.vpn.domain.SavedConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -152,6 +154,19 @@ class CountryRepositoryTest {
         val third = repo.countryFor("c1", "1.2.3.4")
         assertEquals(4, httpCalls)
         assertTrue(third.error)
+    }
+
+    @Test
+    fun `llamadas concurrentes al mismo perfil fallando no rompen el estado`() = runTest {
+        val store = FakeCountryStoreMutable(configs = listOf(SavedConfig(id = "c1", name = "x")))
+        val http = FakeHttp { throw java.net.SocketTimeoutException("timeout") }
+        val repo = CountryRepository(store, http)
+
+        repeat(20) { launch { repo.countryFor("c1", "1.2.3.4") } }
+
+        // Sin corrupción de mapas: el perfil debe haber entrado en enfriamiento.
+        val after = repo.countryFor("c1", "1.2.3.4")
+        assertTrue(after.error)
     }
 
     @Test

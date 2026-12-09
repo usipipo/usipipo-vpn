@@ -7,10 +7,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.fragment.app.FragmentActivity
 import com.usipipo.vpn.settings.darkTheme
 import com.usipipo.vpn.ui.UsipipoRoot
 import com.usipipo.vpn.ui.nav.MainTab
+import com.usipipo.vpn.ui.splash.SplashScreen
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 import com.usipipo.vpn.ui.theme.rememberAppearanceState
 
@@ -36,13 +39,22 @@ class MainActivity : FragmentActivity() {
                 )
                 onDispose { }
             }
+            val mostrarSplash = remember { mutableStateOf(true) }
             UsipipoTheme(
                 darkTheme = dark,
                 palette = appearance.palette,
                 animationsEnabled = appearance.animationsEnabled,
                 dynamicColor = appearance.dynamicColor,
             ) {
-                UsipipoRoot(container, initialTab, initialShowDetails)
+                if (mostrarSplash.value) {
+                    SplashScreen(onFinished = {
+                        // La barra de progreso dura lo mismo que el retraso, así que
+                        // el cambio de pantalla coincide con el final de la animacion.
+                        mostrarSplash.value = false
+                    })
+                } else {
+                    UsipipoRoot(container, initialTab, initialShowDetails)
+                }
             }
         }
     }

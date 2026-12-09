@@ -158,7 +158,8 @@ class SystemIntegrationResourceTest {
         val filtros = service.getElementsByTagName("intent-filter")
 
         assertEquals(1, filtros.length)
-        val acciones = filtros.item(0)?.childElements() ?: emptyList<Element>()
+        val filtro = filtros.item(0) ?: error("el mosaico no declara intent-filter")
+        val acciones = filtro.childElements()
             .filter { it.tagName == "action" }
             .map { it.androidAttribute("name") }
 

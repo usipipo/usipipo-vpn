@@ -5,20 +5,21 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.State
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.isActive
 
 /**
  * `null` = leer el ajuste del sistema; un valor fijo permite previsualizar ambos modos
@@ -111,18 +112,17 @@ fun rememberInfiniteProgress(
     running: Boolean = true,
     reverse: Boolean = false,
     easing: Easing = LinearEasing,
-): Float {
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(cycleMillis, running, reverse, easing) {
-        if (!running) return@LaunchedEffect
-        while (isActive) {
-            progress.animateTo(1f, tween<Float>(cycleMillis, easing = easing))
-            if (reverse) {
-                progress.animateTo(0f, tween<Float>(cycleMillis, easing = easing))
-            } else {
-                progress.snapTo(0f)
-            }
-        }
-    }
-    return progress.value
+): State<Float> {
+    return animateFloatAsState(
+        initialValue = 0f,
+        targetValue = if (running) 1f else 0f,
+        animationSpec = if (running) {
+            infiniteRepeatable(
+                animation = tween(durationMillis = cycleMillis, easing = easing),
+                repeatMode = if (reverse) RepeatMode.REVERSE else RepeatMode.RESTART,
+            )
+        } else {
+            tween(durationMillis = 0)
+        },
+    )
 }

@@ -225,7 +225,7 @@ private fun Halo(color: Color, phase: AtmospherePhase, reduceMotion: Boolean, ru
             reverse = true,
             easing = FastOutSlowInEasing,
         )
-        scale = 1f + 0.14f * progress
+        scale = 1f + 0.14f * progress.value
         alpha = 0.35f
     } else {
         // Flowing: respiración lenta de escala y opacidad.
@@ -235,8 +235,8 @@ private fun Halo(color: Color, phase: AtmospherePhase, reduceMotion: Boolean, ru
             reverse = true,
             easing = FastOutSlowInEasing,
         )
-        scale = 1f + 0.04f * progress
-        alpha = 0.50f + 0.15f * progress
+        scale = 1f + 0.04f * progress.value
+        alpha = 0.50f + 0.15f * progress.value
     }
 
     Box(
@@ -275,7 +275,7 @@ private fun ConnectionWaves(color: Color) {
                 val start = WAVE_START_RADIUS.toPx()
                 val end = WAVE_END_RADIUS.toPx()
                 repeat(WAVE_COUNT) { index ->
-                    val t = waveFraction(progress, index, WAVE_COUNT)
+                    val t = waveFraction(progress.value, index, WAVE_COUNT)
                     drawCircle(
                         color = color.copy(alpha = 0.5f * (1f - t)),
                         radius = start + (end - start) * t,
@@ -294,11 +294,11 @@ private fun ExpandingRing(color: Color) {
         modifier = Modifier
             .size(168.dp)
             .graphicsLayer {
-                val factor = 1f + 0.30f * progress
+                val factor = 1f + 0.30f * progress.value
                 scaleX = factor
                 scaleY = factor
             }
-            .background(color.copy(alpha = 0.35f * (1f - progress)), CircleShape),
+            .background(color.copy(alpha = 0.35f * (1f - progress.value)), CircleShape),
     )
 }
 

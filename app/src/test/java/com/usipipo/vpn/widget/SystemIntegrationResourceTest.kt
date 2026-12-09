@@ -153,6 +153,22 @@ class SystemIntegrationResourceTest {
     }
 
     @Test
+    fun `el mosaico declara el filtro de accion QS_TILE`() {
+        val service = manifestService(TILE_SERVICE_NAME)
+        val filtros = service.getElementsByTagName("intent-filter")
+
+        assertEquals(1, filtros.length)
+        val acciones = filtros.item(0).childElements()
+            .filter { it.tagName == "action" }
+            .map { it.androidAttribute("name") }
+
+        assertTrue(
+            "falta la accion android.service.quicksettings.action.QS_TILE",
+            "android.service.quicksettings.action.QS_TILE" in acciones,
+        )
+    }
+
+    @Test
     fun `el manifiesto declara los metadatos del mosaico de escucha activa y conmutable`() {
         val service = manifestService(TILE_SERVICE_NAME)
         listOf(

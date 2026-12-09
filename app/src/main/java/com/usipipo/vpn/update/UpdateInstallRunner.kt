@@ -44,6 +44,9 @@ class UpdateInstallRunner(
         }
         val dest = destination(info)
         job = scope.launch {
+            // Etapa en curso, capturada al entrar a cada bloque: el catch la usa para
+            // clasificar el error sin depender de phase.value (que ya pudo avanzar).
+            var installing = false
             try {
                 phase.value = UpdatePhase.Downloading(0)
                 log("descargando ${info.version}", null)
@@ -63,6 +66,7 @@ class UpdateInstallRunner(
                     return@launch
                 }
                 phase.value = UpdatePhase.Installing
+                installing = true
                 withContext(ioContext) { install(dest) }
             } catch (e: CancellationException) {
                 dest.delete()
@@ -70,7 +74,6 @@ class UpdateInstallRunner(
                 throw e
             } catch (e: Exception) {
                 dest.delete()
-                val installing = phase.value == UpdatePhase.Installing
                 log("la actualización falló", e)
                 phase.value = UpdatePhase.Failed(if (installing) INSTALL_FAILED else DOWNLOAD_FAILED)
             }

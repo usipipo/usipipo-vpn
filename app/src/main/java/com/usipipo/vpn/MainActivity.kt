@@ -39,18 +39,18 @@ class MainActivity : FragmentActivity() {
                 )
                 onDispose { }
             }
-            var mostrarSplash: Boolean by remember { mutableStateOf(true) }
+            val mostrarSplash = remember { mutableStateOf(true) }
             UsipipoTheme(
                 darkTheme = dark,
                 palette = appearance.palette,
                 animationsEnabled = appearance.animationsEnabled,
                 dynamicColor = appearance.dynamicColor,
             ) {
-                if (mostrarSplash) {
+                if (mostrarSplash.value) {
                     SplashScreen(onFinished = {
                         // La barra de progreso dura lo mismo que el retraso, así que
                         // el cambio de pantalla coincide con el final de la animacion.
-                        mostrarSplash = false
+                        mostrarSplash.value = false
                     })
                 } else {
                     UsipipoRoot(container, initialTab, initialShowDetails)

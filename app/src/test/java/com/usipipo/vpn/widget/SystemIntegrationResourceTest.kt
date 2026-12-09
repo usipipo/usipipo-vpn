@@ -158,7 +158,7 @@ class SystemIntegrationResourceTest {
         val filtros = service.getElementsByTagName("intent-filter")
 
         assertEquals(1, filtros.length)
-        val acciones = filtros.item(0)?.childElements() ?: emptyList()
+        val acciones = filtros.item(0)?.childElements() ?: emptyList<Element>()
             .filter { it.tagName == "action" }
             .map { it.androidAttribute("name") }
 

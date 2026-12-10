@@ -103,6 +103,12 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.kotlinx.coroutines.android)
 
+    // Cliente HTTP de la API de usipipo-ctrl: Ktor con JSON (serialización de Kotlin).
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.json)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.kotlinx.serialization.json)
+
     // Motor del túnel (librería oficial de WireGuard para Android)
     implementation(libs.wireguard.tunnel)
 

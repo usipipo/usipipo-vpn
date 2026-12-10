@@ -44,14 +44,14 @@ private val BAR_WIDTH = 300.dp
  */
 @Composable
 fun SplashScreen(onFinished: () -> Unit) {
-    var started: Boolean by remember { mutableStateOf<Boolean>(false) }
+    val started = remember { mutableStateOf(false) }
     val progress by animateFloatAsState(
-        targetValue = if (started) 1f else 0f,
+        targetValue = if (started.value) 1f else 0f,
         animationSpec = tween(durationMillis = SPLASH_MILLIS),
         label = "splashProgress",
     )
     LaunchedEffect(Unit) {
-        started = true
+        started.value = true
         // `delay` no bloquea el hilo principal: la barra de progreso sigue animandose.
         delay(SPLASH_MILLIS.toLong())
         onFinished()

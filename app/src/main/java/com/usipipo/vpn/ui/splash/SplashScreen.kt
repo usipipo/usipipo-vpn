@@ -44,7 +44,7 @@ private val BAR_WIDTH = 300.dp
  */
 @Composable
 fun SplashScreen(onFinished: () -> Unit) {
-    var started: Boolean by remember { mutableStateOf(false) }
+    var started: Boolean by remember { mutableStateOf<Boolean>(false) }
     val progress by animateFloatAsState(
         targetValue = if (started) 1f else 0f,
         animationSpec = tween(durationMillis = SPLASH_MILLIS),

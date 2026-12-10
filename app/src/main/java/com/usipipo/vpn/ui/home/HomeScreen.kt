@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -249,6 +250,7 @@ private fun ConnectSection(tunnel: TunnelState, enabled: Boolean, onClick: () ->
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.widthIn(max = 260.dp),
             )
         }
     }
@@ -290,6 +292,7 @@ private fun EmptyState(onImport: () -> Unit) {
             text = stringResource(R.string.empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.widthIn(max = 260.dp),
         )
         Spacer(Modifier.height(16.dp))
         Button(onClick = onImport) {

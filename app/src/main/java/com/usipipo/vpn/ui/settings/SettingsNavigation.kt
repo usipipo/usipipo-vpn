@@ -24,6 +24,7 @@ import com.usipipo.vpn.ui.settings.adblock.AdBlockRoute
 import com.usipipo.vpn.ui.settings.appearance.AppearanceRoute
 import com.usipipo.vpn.ui.settings.backup.BackupRoute
 import com.usipipo.vpn.ui.settings.bubble.TrafficBubbleRoute
+import com.usipipo.vpn.ui.settings.diagnostics.DiagnosticsRoute
 import com.usipipo.vpn.ui.settings.homescreen.HomeScreenSettingsRoute
 import com.usipipo.vpn.ui.settings.notifications.NotificationsRoute
 import com.usipipo.vpn.ui.settings.routes.RoutesRoute
@@ -117,6 +118,11 @@ fun SettingsNavigation(
             )
 
             SettingsRoute.Storage -> StorageRoute(
+                container = container,
+                onBack = { onRouteChange(null) },
+            )
+
+            SettingsRoute.Diagnosis -> DiagnosticsRoute(
                 container = container,
                 onBack = { onRouteChange(null) },
             )

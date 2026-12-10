@@ -12,5 +12,6 @@ enum class SettingsRoute {
     AdBlock,
     Backup,
     Storage,
+    Diagnosis,
     About,
 }

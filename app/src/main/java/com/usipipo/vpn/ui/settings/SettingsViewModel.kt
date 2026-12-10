@@ -33,6 +33,7 @@ class SettingsViewModel(
         SettingsRoute.AdBlock -> adBlockResumen()
         SettingsRoute.Backup -> if (appSettings.backupLastAt > 0L) "Con copias" else "Sin copias"
         SettingsRoute.Storage -> StorageFormat.readable(storageBytes())
+        SettingsRoute.Diagnosis -> "—"
         // «—» es el resumen del resto de secciones sin valor que mostrar; la fila de
         // Acerca de lo hereda del grupo «Más», como Pantalla inicial en el suyo.
         SettingsRoute.About -> "—"

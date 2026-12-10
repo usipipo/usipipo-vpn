@@ -159,6 +159,30 @@ class AppSettings(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(KEY_UPDATE_AUTO_CHECK, DEFAULT_UPDATE_AUTO_CHECK)
         set(value) = prefs.edit().putBoolean(KEY_UPDATE_AUTO_CHECK, value).apply()
 
+    /** Token JWT de la sesión de usipipo-ctrl; vacío si no hay sesión. */
+    var authToken: String
+        get() = prefs.getString(KEY_AUTH_TOKEN, DEFAULT_AUTH_TOKEN) ?: DEFAULT_AUTH_TOKEN
+        set(value) = prefs.edit().putString(KEY_AUTH_TOKEN, value).apply()
+
+    /** Email del usuario autenticado; vacío si no hay sesión. */
+    var authEmail: String
+        get() = prefs.getString(KEY_AUTH_EMAIL, DEFAULT_AUTH_EMAIL) ?: DEFAULT_AUTH_EMAIL
+        set(value) = prefs.edit().putString(KEY_AUTH_EMAIL, value).apply()
+
+    /** Plan de suscripción del usuario ("free" o "paid"); vacío si no hay sesión. */
+    var authPlan: String
+        get() = prefs.getString(KEY_AUTH_PLAN, DEFAULT_AUTH_PLAN) ?: DEFAULT_AUTH_PLAN
+        set(value) = prefs.edit().putString(KEY_AUTH_PLAN, value).apply()
+
+    /** Borra token, email y plan de sesión (cierre de sesión). */
+    fun clearAuth() {
+        prefs.edit()
+            .remove(KEY_AUTH_TOKEN)
+            .remove(KEY_AUTH_EMAIL)
+            .remove(KEY_AUTH_PLAN)
+            .apply()
+    }
+
     /** Modo de túnel dividido: "all_except" o "only". */
     var routesMode: String
         get() = prefs.getString(KEY_ROUTES_MODE, DEFAULT_ROUTES_MODE) ?: DEFAULT_ROUTES_MODE
@@ -194,6 +218,13 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val KEY_ROUTES_MODE: String = "routes_mode"
         const val KEY_ROUTES_ENTRIES: String = "routes_entries"
         const val KEY_AD_BLOCK_PRESET: String = "ad_block_preset"
+
+        /** Clave del JWT de sesión de usipipo-ctrl. */
+        const val KEY_AUTH_TOKEN: String = "auth_token"
+        /** Clave del email del usuario autenticado. */
+        const val KEY_AUTH_EMAIL: String = "auth_email"
+        /** Clave del plan de suscripción ("free" / "paid"). */
+        const val KEY_AUTH_PLAN: String = "auth_plan"
 
         /**
          * Visible fuera de la clase porque [com.usipipo.vpn.AppContainer] borra este
@@ -234,6 +265,13 @@ class AppSettings(private val prefs: SharedPreferences) {
 
         /** Bloqueo de anuncios desactivado por defecto. */
         private const val DEFAULT_AD_BLOCK_PRESET = "off"
+
+        /** Sin token de sesión hasta que el usuario inicie sesión. */
+        private const val DEFAULT_AUTH_TOKEN = ""
+        /** Sin email autenticado hasta que el usuario inicie sesión. */
+        private const val DEFAULT_AUTH_EMAIL = ""
+        /** Sin plan de suscripción hasta que el usuario inicie sesión. */
+        private const val DEFAULT_AUTH_PLAN = ""
 
         fun create(context: Context): AppSettings =
             AppSettings(context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))

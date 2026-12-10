@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.usipipo.vpn.R
 import com.usipipo.vpn.ui.components.AppHeader
 import com.usipipo.vpn.ui.components.UsipipoCard
+import com.usipipo.vpn.ui.settings.SettingsRoute
 import com.usipipo.vpn.ui.settings.components.SettingsFooter
 import com.usipipo.vpn.ui.settings.components.SettingsRow
 
@@ -58,6 +59,24 @@ fun SettingsScreen(
             contentPadding = PaddingValues(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            // Fila de Cuenta: primera fila antes que los grupos del hub.
+            // Resumen: email si hay sesión, "Iniciar sesión" si no.
+            item {
+                val summary = viewModel.summary(SettingsRoute.Account) ?: stringResource(R.string.btn_login)
+                SettingsRow(
+                    iconRes = R.drawable.ic_account,
+                    title = R.string.settings_account,
+                    summaryText = summary,
+                    external = false,
+                    onClick = { onSectionClick(SettingsRoute.Account) },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = MaterialTheme.colorScheme.outline,
+                )
+            }
+
             items(SETTINGS_GROUPS + masGroup(onReportProblem, onInviteFriends), key = { it.titleRes }) { group ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(

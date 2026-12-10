@@ -43,6 +43,7 @@
     <string name="settings_updates">Actualizaciones</string>
     <string name="settings_backup">Copia de seguridad</string>
     <string name="settings_storage">Almacenamiento</string>
+    <string name="settings_diagnosis">Diagnóstico</string>
 
     <!-- Pantalla inicial y panel -->
     <string name="homescreen_title">Pantalla inicial y panel</string>

@@ -84,6 +84,11 @@ private val storage = SettingsEntry(
     R.drawable.ic_settings_storage,
     R.string.settings_storage,
 )
+private val diagnosis = SettingsEntry(
+    SettingsRoute.Diagnosis,
+    R.drawable.ic_nav_diagnostics,
+    R.string.settings_diagnosis,
+)
 private val about = SettingsEntry(
     SettingsRoute.About,
     R.drawable.ic_info,
@@ -102,6 +107,7 @@ internal val SETTINGS_ENTRIES = listOf(
     adBlock,
     backup,
     storage,
+    diagnosis,
     about,
 )
 
@@ -117,7 +123,7 @@ internal val SETTINGS_GROUPS = listOf(
     ),
     SettingsGroup(
         R.string.settings_group_app,
-        entries = listOf(notifications, updates, backup, storage),
+        entries = listOf(notifications, updates, backup, storage, diagnosis),
     ),
 )
 

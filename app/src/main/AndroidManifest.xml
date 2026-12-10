@@ -39,6 +39,12 @@
     -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!--
+      La burbuja de tráfico dibuja sobre otras apps: el permiso debe estar declarado para
+      que la app aparezca en Ajustes > Apps especiales > Superposición y se pueda conceder.
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <application
         android:name=".UsipipoApp"
         android:allowBackup="false"

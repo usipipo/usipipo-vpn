@@ -209,7 +209,7 @@ fun StorageScreen(
                         Icon(
                             painter = painterResource(R.drawable.ic_warning),
                             contentDescription = null,
-                            modifier = Modifier,
+                            modifier = Modifier.size(24.dp),
                             tint = MaterialTheme.colorScheme.error,
                         )
                         Text(

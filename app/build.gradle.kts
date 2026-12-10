@@ -59,6 +59,10 @@ android {
         // Token del proveedor principal de geolocalización. Vacío si el secret no
         // está disponible: la app sigue funcionando (sin país, o con el respaldo).
         buildConfigField("String", "IPINFO_TOKEN", "\"$ipinfoToken\"")
+
+        // Base URL de la API de control plane usipipo-ctrl. Se inyecta por build;
+        // el cliente lee BuildConfig con fallback al endpoint de produccion.
+        buildConfigField("String", "USIPIPO_API_BASE_URL", "\"https://api.usipipo.dpdns.org\"")
     }
 
     buildTypes {
@@ -107,6 +111,7 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.json)
     implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.client.cio)
     implementation(libs.kotlinx.serialization.json)
 
     // Motor del túnel (librería oficial de WireGuard para Android)

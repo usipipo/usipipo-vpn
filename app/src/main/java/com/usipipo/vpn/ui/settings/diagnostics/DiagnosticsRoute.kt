@@ -11,7 +11,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.usipipo.vpn.AppContainer
 import com.usipipo.vpn.R
 import com.usipipo.vpn.diagnostics.AppLog
-import com.usipipo.vpn.diagnostics.DiagnosticsViewModel
+import com.usipipo.vpn.ui.diagnostics.DiagnosticsViewModel
 import com.usipipo.vpn.ui.diagnostics.DiagnosticsScreen
 import com.usipipo.vpn.update.UpdateStatus
 

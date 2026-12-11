@@ -11,7 +11,6 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.decodeFromString
 
 /** Cuerpo de la petición de registro. */
 @Serializable

@@ -33,5 +33,5 @@ fun AccountRoute(
             }
         },
     )
-    AccountScreen(viewModel = viewModel, onDone = onDone)
+    AccountScreen(controller = viewModel, onDone = onDone)
 }

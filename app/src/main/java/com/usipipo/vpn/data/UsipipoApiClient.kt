@@ -4,10 +4,11 @@ import com.usipipo.vpn.BuildConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.plugins.contentnegotiation.accept
-import io.ktor.client.plugins.contentnegotiation.contentType
+import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.http.HttpTimeout
 import io.ktor.client.request.url
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
@@ -29,12 +30,14 @@ object UsipipoApiClient {
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
         }
+        install(HttpTimeout) {
+            connectTimeoutMillis = 10_000
+            socketTimeoutMillis = 10_000
+        }
         defaultRequest {
             url(baseUrl)
-            contentType(ContentType.Application.Json)
-            accept(ContentType.Application.Json)
+            header(HttpHeaders.ContentType, ContentType.Application.Json.value)
+            header(HttpHeaders.Accept, ContentType.Application.Json.value)
         }
-        connectTimeout = 10_000
-        sendTimeout = 10_000
     }
 }

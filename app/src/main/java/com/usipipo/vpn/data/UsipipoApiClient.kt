@@ -3,9 +3,12 @@ package com.usipipo.vpn.data
 import com.usipipo.vpn.BuildConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
-import io.ktor.client.plugins.json.JsonFeature
-import io.ktor.client.plugins.json.serializer.KotlinxSerializationSerializer
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.contentnegotiation.accept
+import io.ktor.client.plugins.contentnegotiation.contentType
+import io.ktor.client.request.url
 import io.ktor.http.ContentType
+import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
 /**
@@ -23,10 +26,8 @@ object UsipipoApiClient {
         BuildConfig.USIPIPO_API_BASE_URL.takeIf { it.isNotBlank() } ?: "https://api.usipipo.dpdns.org"
 
     val client: HttpClient = HttpClient(CIO) {
-        install(JsonFeature) {
-            serializer = KotlinxSerializationSerializer(
-                Json { ignoreUnknownKeys = true },
-            )
+        install(ContentNegotiation) {
+            json(Json { ignoreUnknownKeys = true })
         }
         defaultRequest {
             url(baseUrl)

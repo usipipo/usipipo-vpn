@@ -15,18 +15,23 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.encodeToString
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class UsipipoApiRepositoryTest {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** Último request HTTP que llegó al mock (para validar endpoint y headers). */
+    private var lastRequest: HttpRequestBuilder? = null
+
     private fun server(configure: HttpRequestBuilder.() -> Unit): HttpClient = HttpClient(MockEngine) {
         install(ContentNegotiation) {
             serializer = KotlinxSerializationSerializer(json)
         }
         mockEngine {
-            addHandler { _, _, _ ->
+            addHandler { request: HttpRequestBuilder, _, _ ->
+                lastRequest = request
                 val builder = HttpRequestBuilder()
                 configure(builder)
                 val response = builder.build()
@@ -55,6 +60,8 @@ class UsipipoApiRepositoryTest {
         val result = repo.login("user@usipipo.com", "pass123")
         assertTrue(result.isSuccess)
         assertEquals("abc.def.ghi", result.getOrThrow())
+        assertNotNull(lastRequest)
+        assertEquals("/auth/login", lastRequest?.url?.path)
     }
 
     @Test
@@ -66,6 +73,8 @@ class UsipipoApiRepositoryTest {
         val repo = UsipipoApiRepository(client)
         val result = repo.login("user@usipipo.com", "wrong")
         assertTrue(result.isFailure)
+        assertNotNull(lastRequest)
+        assertEquals("/auth/login", lastRequest?.url?.path)
     }
 
     @Test
@@ -77,6 +86,8 @@ class UsipipoApiRepositoryTest {
         val repo = UsipipoApiRepository(client)
         val result = repo.register("user@usipipo.com", "pass123")
         assertTrue(result.isFailure)
+        assertNotNull(lastRequest)
+        assertEquals("/auth/register", lastRequest?.url?.path)
     }
 
     @Test
@@ -88,6 +99,9 @@ class UsipipoApiRepositoryTest {
         val repo = UsipipoApiRepository(client)
         val result = repo.getVpnConfig("invalido")
         assertTrue(result.isFailure)
+        assertNotNull(lastRequest)
+        assertEquals("/vpn/config", lastRequest?.url?.path)
+        assertEquals("Bearer invalido", lastRequest?.headers?.get(HttpHeaders.Authorization))
     }
 
     @Test
@@ -99,5 +113,8 @@ class UsipipoApiRepositoryTest {
         val repo = UsipipoApiRepository(client)
         val result = repo.getVpnConfig("tok")
         assertTrue(result.isFailure)
+        assertNotNull(lastRequest)
+        assertEquals("/vpn/config", lastRequest?.url?.path)
+        assertEquals("Bearer tok", lastRequest?.headers?.get(HttpHeaders.Authorization))
     }
 }

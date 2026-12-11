@@ -205,6 +205,7 @@
     <string name="btn_registrarse">Crear cuenta</string>
     <string name="btn_logout">Cerrar sesión</string>
     <string name="btn_download_conf">Descargar .conf de usipipo</string>
+    <string name="btn_cancelar">Cancelar suscripción</string>
     <string name="label_plan_free">Gratis</string>
     <string name="label_plan_premium">Premium</string>
     <string name="msg_cuenta_creada">Cuenta creada. Inicia sesión para obtener tu .conf.</string>

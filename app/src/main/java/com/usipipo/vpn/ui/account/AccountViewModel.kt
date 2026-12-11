@@ -51,8 +51,11 @@ class AccountViewModel(
             onSuccess = { token ->
                 appSettings.authToken = token
                 appSettings.authEmail = email
-                val plan = appSettings.authPlan.takeIf { it.isNotBlank() } ?: "free"
-                appSettings.authPlan = plan
+                repository.activateSubscription(email).fold(
+                    onSuccess = { appSettings.authPlan = "paid" },
+                    onFailure = { /* sin bloquear el login: queda el plan free */ },
+                )
+                val plan = appSettings.authPlan
                 _ui.update {
                     it.copy(
                         isLoading = false,
@@ -99,12 +102,13 @@ class AccountViewModel(
         repository.getVpnConfig(token).fold(
             onSuccess = { conf ->
                 configStore.add("usipipo-${appSettings.authEmail}", conf).fold(
-                    onSuccess = {
+                    onSuccess = { saved ->
                         _ui.update { it.copy(isLoading = false) }
+                        viewModelScope.launch { configStore.setFavorite(saved.id, true) }
                     },
-                    onFailure = { e ->
+                    onFailure = { _ ->
                         _ui.update {
-                            it.copy(isLoading = false, error = "No se pudo guardar el .conf: ${e.message}")
+                            it.copy(isLoading = false, error = "No se pudo guardar el .conf")
                         }
                     },
                 )
@@ -123,10 +127,26 @@ class AccountViewModel(
         _ui.update { it.copy(session = null, error = null) }
     }
 
+    /** Cancela la suscripcion y revoca la peer. Cierra sesion si el servidor lo confirma. */
+    fun cancelSubscription() = viewModelScope.launch {
+        val token = appSettings.authToken
+        if (token.isNotBlank()) {
+            repository.cancel(token).fold(
+                onSuccess = {
+                    appSettings.clearAuth()
+                    _ui.update { it.copy(session = null, error = null) }
+                },
+                onFailure = { e ->
+                    _ui.update { it.copy(error = errorMessage(e)) }
+                },
+            )
+        }
+    }
+
     private fun errorMessage(e: Throwable): String =
         when (e) {
             is java.net.UnknownHostException, is java.io.IOException -> "Sin conexión a internet"
-            else -> e.message ?: "Error inesperado"
+            else -> "Error inesperado"
         }
 
     /** Estado de pantalla: sesion, carga y mensaje de error. */

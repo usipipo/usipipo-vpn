@@ -3,10 +3,13 @@ package com.usipipo.vpn.data
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.json.serializer.KotlinxSerializationSerializer
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
-import io.ktor.http.*
-import io.ktor.mock.*
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.statement.HttpResponseBuilder
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.mock.addHandler
+import io.ktor.mock.mockEngine
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.encodeToString
@@ -39,7 +42,7 @@ class UsipipoApiRepositoryTest {
         }
     }
 
-    private fun Ok(body: String): HttpResponseBuilder =
+    private fun ok(body: String): HttpResponseBuilder =
         HttpResponseBuilder(HttpStatusCode.OK).apply { bodyText = body }
 
     @Test

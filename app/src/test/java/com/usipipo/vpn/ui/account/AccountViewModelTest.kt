@@ -8,17 +8,22 @@ import com.usipipo.vpn.settings.FakeSharedPreferences
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.json.serializer.KotlinxSerializationSerializer
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
-import io.ktor.http.*
-import io.ktor.mock.*
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.statement.HttpResponseBuilder
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.mock.addHandler
+import io.ktor.mock.mockEngine
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.encodeToString
 import kotlinx.coroutines.test.TestMainDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.encodeToString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -54,7 +59,7 @@ class AccountViewModelTest {
             }
         }
 
-    private fun Ok(body: String): HttpResponseBuilder =
+    private fun ok(body: String): HttpResponseBuilder =
         HttpResponseBuilder(HttpStatusCode.OK).apply { bodyText = body }
 
     private class FakeConfigStore : ConfigStore {
@@ -93,6 +98,7 @@ class AccountViewModelTest {
                 bodyText = encodeToString(json, mapOf("access_token" to "tok-123", "token_type" to "bearer"))
             }
             vm.login("user@usipipo.com", "pass123")
+            runCurrent()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertEquals("user@usipipo.com", ui.session?.email)
@@ -113,6 +119,7 @@ class AccountViewModelTest {
                 bodyText = encodeToString(json, mapOf("detail" to "Credenciales inválidas"))
             }
             vm.login("user@usipipo.com", "wrong")
+            runCurrent()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.session)
@@ -155,6 +162,7 @@ class AccountViewModelTest {
             val repository = UsipipoApiRepository(client)
             val vm = AccountViewModel(repository, settings, store)
             vm.fetchVpnConfig()
+            runCurrent()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.error)

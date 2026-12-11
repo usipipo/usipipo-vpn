@@ -1,12 +1,22 @@
 package com.usipipo.vpn.data
 
-import com.usipipo.vpn.domain.AuthSession
+import com.usipipo.vpn.data.UsipipoApiClient
 import io.ktor.client.HttpClient
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
-import io.ktor.http.*
-import kotlinx.serialization.*
-import kotlinx.serialization.json.*
+import io.ktor.client.request.contentType
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.status
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromString
+import kotlinx.serialization.json.encodeToString
 
 /** Cuerpo de la petición de registro. */
 @Serializable
@@ -22,7 +32,10 @@ private data class ActivateRequest(val email: String)
 
 /** Respuesta de login: JWT Bearer. */
 @Serializable
-private data class TokenResponse(val access_token: String, val token_type: String)
+private data class TokenResponse(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("token_type") val tokenType: String,
+)
 
 /** Respuesta de /vpn/config: contiene el texto del .conf. */
 @Serializable

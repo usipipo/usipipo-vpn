@@ -104,6 +104,7 @@ fun AccountScreen(viewModel: AccountViewModel, onDone: () -> Unit) {
                 ) { Text(stringResource(R.string.btn_registrarse)) }
             }
         } else {
+            // ui.session no es nulo en esta rama; el smart-cast no aplica a la propiedad delegada del flujo de estado.
             val session = ui.session!!
             Text(
                 text = session.email,
@@ -121,6 +122,11 @@ fun AccountScreen(viewModel: AccountViewModel, onDone: () -> Unit) {
                 onClick = { viewModel.fetchVpnConfig() },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.btn_download_conf)) }
+
+            TextButton(
+                onClick = { viewModel.cancelSubscription(); onDone() },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.btn_cancelar)) }
 
             Button(
                 onClick = { viewModel.logout(); onDone() },

@@ -2,8 +2,8 @@ package com.usipipo.vpn.ui.account
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -19,14 +19,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.UiMode
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.usipipo.vpn.R
 import com.usipipo.vpn.domain.AuthSession
 import com.usipipo.vpn.ui.components.AppHeader
 import com.usipipo.vpn.ui.components.UsipipoCard
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Contrato mínimo que necesita la pantalla de Cuenta: estado de UI y las acciones de
@@ -37,7 +37,6 @@ interface AccountUiController {
     fun login(email: String, password: String)
     fun register(email: String, password: String)
     fun fetchVpnConfig()
-    fun cancelSubscription()
     fun logout()
 }
 
@@ -137,11 +136,6 @@ fun AccountScreen(controller: AccountUiController, onDone: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.btn_download_conf)) }
 
-            TextButton(
-                onClick = { controller.cancelSubscription(); onDone() },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.btn_cancelar)) }
-
             Button(
                 onClick = { controller.logout(); onDone() },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
@@ -192,5 +186,4 @@ private class FakeAccountViewModel(
     override fun register(email: String, password: String) {}
     override fun fetchVpnConfig() {}
     override fun logout() {}
-    override fun cancelSubscription() {}
 }

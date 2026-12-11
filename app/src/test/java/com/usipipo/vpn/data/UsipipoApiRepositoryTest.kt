@@ -107,4 +107,57 @@ class UsipipoApiRepositoryTest {
         assertEquals("/vpn/config", lastRequest?.url?.path)
         assertEquals("Bearer tok", lastRequest?.headers?.get(HttpHeaders.Authorization))
     }
+
+    @Test
+    fun `cancel exitoso devuelve Unit y envia Bearer`() = runBlocking {
+        val client = server(
+            status = HttpStatusCode.NoContent,
+            body = "",
+        )
+        val repo = UsipipoApiRepository(client)
+        val result = repo.cancel("tok")
+        assertTrue(result.isSuccess)
+        assertNotNull(lastRequest)
+        assertEquals("/vpn/cancel", lastRequest?.url?.path)
+        assertEquals("Bearer tok", lastRequest?.headers?.get(HttpHeaders.Authorization))
+    }
+
+    @Test
+    fun `cancel con token invalido devuelve fallo 401`() = runBlocking {
+        val client = server(
+            status = HttpStatusCode.Unauthorized,
+            body = json.encodeToString(mapOf("detail" to "Token inválido")),
+        )
+        val repo = UsipipoApiRepository(client)
+        val result = repo.cancel("invalido")
+        assertTrue(result.isFailure)
+        assertNotNull(lastRequest)
+        assertEquals("/vpn/cancel", lastRequest?.url?.path)
+    }
+
+    @Test
+    fun `activateSubscription exitoso devuelve Unit`() = runBlocking {
+        val client = server(
+            status = HttpStatusCode.OK,
+            body = "",
+        )
+        val repo = UsipipoApiRepository(client)
+        val result = repo.activateSubscription("user@usipipo.com")
+        assertTrue(result.isSuccess)
+        assertNotNull(lastRequest)
+        assertEquals("/admin/activate-subscription", lastRequest?.url?.path)
+    }
+
+    @Test
+    fun `activateSubscription fallo devuelve fallo`() = runBlocking {
+        val client = server(
+            status = HttpStatusCode.InternalServerError,
+            body = json.encodeToString(mapOf("detail" to "Error interno")),
+        )
+        val repo = UsipipoApiRepository(client)
+        val result = repo.activateSubscription("user@usipipo.com")
+        assertTrue(result.isFailure)
+        assertNotNull(lastRequest)
+        assertEquals("/admin/activate-subscription", lastRequest?.url?.path)
+    }
 }

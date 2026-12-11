@@ -52,8 +52,8 @@ class AccountViewModel(
                 appSettings.authToken = token
                 appSettings.authEmail = email
                 repository.activateSubscription(email).fold(
-                    onSuccess = { appSettings.authPlan = "paid" },
-                    onFailure = { /* sin bloquear el login: queda el plan free */ },
+                    onSuccess = { appSettings.authPlan = "free" },
+                    onFailure = { /* sin bloquear el login: queda el plan free (Phase 0) */ },
                 )
                 val plan = appSettings.authPlan
                 _ui.value = _ui.value.copy(
@@ -70,11 +70,15 @@ class AccountViewModel(
         )
     }
 
-    /** Registra una cuenta nueva. Exito: 201/200. Fallo: 409 email duplicado, 429, red. */
+    /** Registra una cuenta nueva. Exito: 201/200. Activa suscripcion (gratis, Phase 0) y avisa para iniciar sesion. */
     fun register(email: String, password: String) = viewModelScope.launch {
         _ui.value = _ui.value.copy(isLoading = true, error = null)
         repository.register(email, password).fold(
             onSuccess = {
+                repository.activateSubscription(email).fold(
+                    onSuccess = { /* suscripcion activada (plan free en Phase 0) */ },
+                    onFailure = { /* no bloquea el registro */ },
+                )
                 _ui.value = _ui.value.copy(
                     isLoading = false,
                     error = "Cuenta creada. Inicia sesion para obtener tu .conf.",
@@ -125,22 +129,6 @@ class AccountViewModel(
     fun logout() {
         appSettings.clearAuth()
         _ui.value = _ui.value.copy(session = null, error = null)
-    }
-
-    /** Cancela la suscripcion y revoca la peer. Cierra sesion si el servidor lo confirma. */
-    fun cancelSubscription() = viewModelScope.launch {
-        val token = appSettings.authToken
-        if (token.isNotBlank()) {
-            repository.cancel(token).fold(
-                onSuccess = {
-                    appSettings.clearAuth()
-                    _ui.value = _ui.value.copy(session = null, error = null)
-                },
-                onFailure = { e ->
-                    _ui.value = _ui.value.copy(error = errorMessage(e))
-                },
-            )
-        }
     }
 
     private fun errorMessage(e: Throwable): String =

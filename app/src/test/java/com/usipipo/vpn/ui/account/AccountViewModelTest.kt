@@ -95,6 +95,7 @@ class AccountViewModelTest {
             assertEquals("tok-123", ui.session?.token)
             assertEquals("tok-123", settings.authToken)
             assertEquals("user@usipipo.com", settings.authEmail)
+            assertEquals("free", settings.authPlan)
         } finally {
             resetMain()
         }

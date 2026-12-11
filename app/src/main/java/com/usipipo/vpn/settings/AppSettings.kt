@@ -270,8 +270,8 @@ class AppSettings(private val prefs: SharedPreferences) {
         private const val DEFAULT_AUTH_TOKEN = ""
         /** Sin email autenticado hasta que el usuario inicie sesión. */
         private const val DEFAULT_AUTH_EMAIL = ""
-        /** Sin plan de suscripción hasta que el usuario inicie sesión. */
-        private const val DEFAULT_AUTH_PLAN = ""
+        /** Sin plan de suscripción hasta que el usuario inicie sesión (Phase 0: free). */
+        private const val DEFAULT_AUTH_PLAN = "free"
 
         fun create(context: Context): AppSettings =
             AppSettings(context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))

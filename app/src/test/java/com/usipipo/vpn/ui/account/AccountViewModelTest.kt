@@ -15,7 +15,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -68,7 +67,7 @@ class AccountViewModelTest {
     @Test
     fun `login exitoso guarda sesion y emite ui con session no nula`() = runBlocking {
         val testDispatcher = StandardTestDispatcher()
-        Dispatchers.setMain(testDispatcher)
+        setMain(testDispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -90,14 +89,14 @@ class AccountViewModelTest {
             assertEquals("user@usipipo.com", settings.authEmail)
             assertEquals("free", settings.authPlan)
         } finally {
-            Dispatchers.resetMain()
+            resetMain()
         }
     }
 
     @Test
     fun `credenciales invalidas emiten error y no dejan sesion`() = runBlocking {
         val testDispatcher = StandardTestDispatcher()
-        Dispatchers.setMain(testDispatcher)
+        setMain(testDispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -116,14 +115,14 @@ class AccountViewModelTest {
             assertNull(ui.session)
             assertTrue(ui.error != null && ui.error.isNotEmpty())
         } finally {
-            Dispatchers.resetMain()
+            resetMain()
         }
     }
 
     @Test
     fun `logout borra ajustes y emite sesion nula`() = runBlocking {
         val testDispatcher = StandardTestDispatcher()
-        Dispatchers.setMain(testDispatcher)
+        setMain(testDispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -143,14 +142,14 @@ class AccountViewModelTest {
             assertEquals("", settings.authEmail)
             assertNull(vm.ui.value.session)
         } finally {
-            Dispatchers.resetMain()
+            resetMain()
         }
     }
 
     @Test
     fun `fetchVpnConfig guarda el conf en el almacen cifrado`() = runBlocking {
         val testDispatcher = StandardTestDispatcher()
-        Dispatchers.setMain(testDispatcher)
+        setMain(testDispatcher)
         try {
             val prefs = FakeSharedPreferences()
             prefs.edit().putString("auth_token", "tok").apply()
@@ -173,14 +172,14 @@ class AccountViewModelTest {
             assertEquals("usipipo-user@usipipo.com", store.saved?.first)
             assertTrue(store.saved?.second?.contains("[Interface]") == true)
         } finally {
-            Dispatchers.resetMain()
+            resetMain()
         }
     }
 
     @Test
     fun `fetchVpnConfig sin token emite error`() = runBlocking {
         val testDispatcher = StandardTestDispatcher()
-        Dispatchers.setMain(testDispatcher)
+        setMain(testDispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -195,7 +194,7 @@ class AccountViewModelTest {
             assertFalse(ui.isLoading)
             assertTrue(ui.error != null && ui.error.isNotEmpty())
         } finally {
-            Dispatchers.resetMain()
+            resetMain()
         }
     }
 }

@@ -33,8 +33,6 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountViewModelTest {
 
-    private val json = Json { ignoreUnknownKeys = true }
-
     private fun mockClient(status: HttpStatusCode = HttpStatusCode.OK, body: String = ""): HttpClient =
         HttpClient(MockEngine { request ->
             respond(
@@ -81,7 +79,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "pass123")
-            testDispatcher.advanceUntilIdle()
+            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertEquals("user@usipipo.com", ui.session?.email)
@@ -109,7 +107,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "wrong")
-            testDispatcher.advanceUntilIdle()
+            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.session)
@@ -134,7 +132,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "pass123")
-            testDispatcher.advanceUntilIdle()
+            advanceUntilIdle()
             assertTrue(settings.authToken.isNotEmpty())
             vm.logout()
             assertEquals("", settings.authToken)
@@ -163,7 +161,7 @@ class AccountViewModelTest {
                 store,
             )
             vm.fetchVpnConfig()
-            testDispatcher.advanceUntilIdle()
+            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.error)
@@ -186,7 +184,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.fetchVpnConfig()
-            testDispatcher.advanceUntilIdle()
+            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertTrue(ui.error != null && ui.error.isNotEmpty())

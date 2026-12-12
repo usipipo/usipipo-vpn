@@ -62,6 +62,14 @@ class AccountViewModelTest {
         override suspend fun clearGeoCache() {}
     }
 
+    /** Espera a que la corrutina de viewModelScope termine (isLoading pasa a false). */
+    private suspend fun waitUntilIdle(vm: AccountViewModel) {
+        repeat(50) {
+            if (!vm.ui.value.isLoading) return
+            advanceUntilIdle()
+        }
+    }
+
     @Test
     fun `login exitoso guarda sesion y emite ui con session no nula`() = runTest {
         val prefs = FakeSharedPreferences()
@@ -75,7 +83,7 @@ class AccountViewModelTest {
             FakeConfigStore(),
         )
         vm.login("user@usipipo.com", "pass123")
-        repeat(5) { advanceUntilIdle() }
+        waitUntilIdle(vm)
         val ui = vm.ui.value
         assertFalse(ui.isLoading)
         assertEquals("user@usipipo.com", ui.session?.email)
@@ -98,7 +106,7 @@ class AccountViewModelTest {
             FakeConfigStore(),
         )
         vm.login("user@usipipo.com", "wrong")
-        repeat(5) { advanceUntilIdle() }
+        waitUntilIdle(vm)
         val ui = vm.ui.value
         assertFalse(ui.isLoading)
         assertNull(ui.session)
@@ -118,7 +126,7 @@ class AccountViewModelTest {
             FakeConfigStore(),
         )
         vm.login("user@usipipo.com", "pass123")
-        repeat(5) { advanceUntilIdle() }
+        waitUntilIdle(vm)
         assertTrue(settings.authToken.isNotEmpty())
         vm.logout()
         assertEquals("", settings.authToken)
@@ -142,7 +150,7 @@ class AccountViewModelTest {
             store,
         )
         vm.fetchVpnConfig()
-        repeat(5) { advanceUntilIdle() }
+        waitUntilIdle(vm)
         val ui = vm.ui.value
         assertFalse(ui.isLoading)
         assertNull(ui.error)
@@ -160,7 +168,7 @@ class AccountViewModelTest {
             FakeConfigStore(),
         )
         vm.fetchVpnConfig()
-        repeat(5) { advanceUntilIdle() }
+        waitUntilIdle(vm)
         val ui = vm.ui.value
         assertFalse(ui.isLoading)
         assertTrue(ui.error != null && ui.error.isNotEmpty())

@@ -1,7 +1,7 @@
 package com.usipipo.vpn.ui.account
 
 import com.usipipo.vpn.data.ConfigStore
-import com.usipipo.vpn.data.SavedConfig
+import com.usipipo.vpn.domain.SavedConfig
 import com.usipipo.vpn.data.UsipipoApiRepository
 import com.usipipo.vpn.settings.AppSettings
 import com.usipipo.vpn.settings.FakeSharedPreferences
@@ -9,12 +9,12 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
-import io.ktor.client.statement.HttpResponseBuilder
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.mock.addHandler
-import io.ktor.mock.mockEngine
+import io.ktor.http.headersOf
+import io.ktor.client.engine.mock.respond
+import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,11 +42,12 @@ class AccountViewModelTest {
                 json(this.json)
             }
             mockEngine {
-                addHandler { request: HttpRequestBuilder ->
-                    HttpResponseBuilder(status).apply {
-                        bodyText = body
-                        header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
-                    }
+                addHandler { request ->
+                    respond(
+                        content = ByteReadChannel(body),
+                        status = status,
+                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                    )
                 }
             }
         }

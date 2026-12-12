@@ -4,18 +4,19 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
-import io.ktor.client.statement.HttpResponseBuilder
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.mock.addHandler
-import io.ktor.mock.mockEngine
+import io.ktor.http.headersOf
+import io.ktor.client.engine.mock.respond
+import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.encodeToString
 import org.junit.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 
 class UsipipoApiRepositoryTest {
 
@@ -30,12 +31,13 @@ class UsipipoApiRepositoryTest {
                 json(this.json)
             }
             mockEngine {
-                addHandler { request: HttpRequestBuilder ->
+                addHandler { request ->
                     lastRequest = request
-                    HttpResponseBuilder(status).apply {
-                        bodyText = body
-                        header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
-                    }
+                    respond(
+                        content = ByteReadChannel(body),
+                        status = status,
+                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                    )
                 }
             }
         }

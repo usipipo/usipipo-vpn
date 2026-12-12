@@ -29,7 +29,7 @@ class AccountViewModel(
     override val ui: StateFlow<AccountUiState> = _ui.asStateFlow()
 
     /** Sesion actual reconstruida de los ajustes (persiste entre reinicios de la app). */
-    open val session: AuthSession?
+    val session: AuthSession?
         get() {
             val token = appSettings.authToken
             return if (token.isNotBlank()) {

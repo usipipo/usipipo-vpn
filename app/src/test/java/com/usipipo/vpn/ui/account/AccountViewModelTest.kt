@@ -7,8 +7,6 @@ import com.usipipo.vpn.settings.AppSettings
 import com.usipipo.vpn.settings.FakeSharedPreferences
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.addHandler
-import io.ktor.client.engine.mock.mockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
@@ -35,22 +33,30 @@ class AccountViewModelTest {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    private val prefs = FakeSharedPreferences()
-    private val settings = AppSettings(prefs)
+    private fun newViewModel(
+        status: HttpStatusCode = HttpStatusCode.OK,
+        body: String = "",
+    ): AccountViewModel {
+        val prefs = FakeSharedPreferences()
+        val settings = AppSettings(prefs)
+        val client = mockClient(status, body)
+        val repository = UsipipoApiRepository(client)
+        val store = FakeConfigStore()
+        val vm = AccountViewModel(repository, settings, store)
+        // Expose settings for assertions via a holder; tests re-create prefs per call.
+        return vm
+    }
 
     private fun mockClient(status: HttpStatusCode = HttpStatusCode.OK, body: String = ""): HttpClient =
-        HttpClient(MockEngine) {
+        HttpClient(MockEngine { request ->
+            respond(
+                content = ByteReadChannel(body),
+                status = status,
+                headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+            )
+        }) {
             install(ContentNegotiation) {
                 json(this@AccountViewModelTest.json)
-            }
-            mockEngine {
-                addHandler { request ->
-                    respond(
-                        content = ByteReadChannel(body),
-                        status = status,
-                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
-                    )
-                }
             }
         }
 
@@ -72,24 +78,16 @@ class AccountViewModelTest {
         override suspend fun clearGeoCache() {}
     }
 
-    private fun newViewModel(
-        status: HttpStatusCode = HttpStatusCode.OK,
-        body: String = "",
-    ): AccountViewModel {
-        val client = mockClient(status, body)
-        val repository = UsipipoApiRepository(client)
-        val store = FakeConfigStore()
-        return AccountViewModel(repository, settings, store)
-    }
-
     @Test
     fun `login exitoso guarda sesion y emite ui con session no nula`() = runBlocking {
         MainCoroutineDispatcher.setTestDispatcher(TestCoroutineDispatcher())
         try {
-            val vm = newViewModel(
+            val prefs = FakeSharedPreferences()
+            val settings = AppSettings(prefs)
+            val vm = AccountViewModel(UsipipoApiRepository(mockClient(
                 status = HttpStatusCode.OK,
                 body = """{"access_token":"tok-123","token_type":"bearer"}""",
-            )
+            )), settings, FakeConfigStore())
             vm.login("user@usipipo.com", "pass123")
             advanceUntilIdle()
             val ui = vm.ui.value
@@ -108,10 +106,12 @@ class AccountViewModelTest {
     fun `credenciales invalidas emiten error y no dejan sesion`() = runBlocking {
         MainCoroutineDispatcher.setTestDispatcher(TestCoroutineDispatcher())
         try {
-            val vm = newViewModel(
+            val prefs = FakeSharedPreferences()
+            val settings = AppSettings(prefs)
+            val vm = AccountViewModel(UsipipoApiRepository(mockClient(
                 status = HttpStatusCode.Unauthorized,
                 body = """{"detail":"Credenciales inválidas"}""",
-            )
+            )), settings, FakeConfigStore())
             vm.login("user@usipipo.com", "wrong")
             advanceUntilIdle()
             val ui = vm.ui.value
@@ -127,10 +127,12 @@ class AccountViewModelTest {
     fun `logout borra ajustes y emite sesion nula`() = runBlocking {
         MainCoroutineDispatcher.setTestDispatcher(TestCoroutineDispatcher())
         try {
-            val vm = newViewModel(
+            val prefs = FakeSharedPreferences()
+            val settings = AppSettings(prefs)
+            val vm = AccountViewModel(UsipipoApiRepository(mockClient(
                 status = HttpStatusCode.OK,
                 body = """{"access_token":"tok","token_type":"bearer"}""",
-            )
+            )), settings, FakeConfigStore())
             vm.login("user@usipipo.com", "pass123")
             advanceUntilIdle()
             assertTrue(settings.authToken.isNotEmpty())
@@ -147,15 +149,15 @@ class AccountViewModelTest {
     fun `fetchVpnConfig guarda el conf en el almacen cifrado`() = runBlocking {
         MainCoroutineDispatcher.setTestDispatcher(TestCoroutineDispatcher())
         try {
-            prefs.edit().putString(AppSettings.KEY_AUTH_TOKEN, "tok").apply()
-            prefs.edit().putString(AppSettings.KEY_AUTH_EMAIL, "user@usipipo.com").apply()
+            val prefs = FakeSharedPreferences()
+            prefs.edit().putString("auth_token", "tok").apply()
+            prefs.edit().putString("auth_email", "user@usipipo.com").apply()
+            val settings = AppSettings(prefs)
             val store = FakeConfigStore()
-            val client = mockClient(
+            val vm = AccountViewModel(UsipipoApiRepository(mockClient(
                 status = HttpStatusCode.OK,
                 body = """{"conf":"[Interface]\nAddress = 10.66.66.2/24\n"}""",
-            )
-            val repository = UsipipoApiRepository(client)
-            val vm = AccountViewModel(repository, settings, store)
+            )), settings, store)
             vm.fetchVpnConfig()
             advanceUntilIdle()
             val ui = vm.ui.value
@@ -172,7 +174,9 @@ class AccountViewModelTest {
     fun `fetchVpnConfig sin token emite error`() = runBlocking {
         MainCoroutineDispatcher.setTestDispatcher(TestCoroutineDispatcher())
         try {
-            val vm = newViewModel()
+            val prefs = FakeSharedPreferences()
+            val settings = AppSettings(prefs)
+            val vm = AccountViewModel(UsipipoApiRepository(mockClient()), settings, FakeConfigStore())
             vm.fetchVpnConfig()
             advanceUntilIdle()
             val ui = vm.ui.value

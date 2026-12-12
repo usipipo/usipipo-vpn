@@ -2,8 +2,6 @@ package com.usipipo.vpn.data
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.addHandler
-import io.ktor.client.engine.mock.mockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
@@ -27,19 +25,16 @@ class UsipipoApiRepositoryTest {
     private var lastRequest: HttpRequestBuilder? = null
 
     private fun server(status: HttpStatusCode = HttpStatusCode.OK, body: String = ""): HttpClient =
-        HttpClient(MockEngine) {
+        HttpClient(MockEngine { request ->
+            lastRequest = request
+            respond(
+                content = ByteReadChannel(body),
+                status = status,
+                headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+            )
+        }) {
             install(ContentNegotiation) {
                 json(this@UsipipoApiRepositoryTest.json)
-            }
-            mockEngine {
-                addHandler { request ->
-                    lastRequest = request
-                    respond(
-                        content = ByteReadChannel(body),
-                        status = status,
-                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
-                    )
-                }
             }
         }
 

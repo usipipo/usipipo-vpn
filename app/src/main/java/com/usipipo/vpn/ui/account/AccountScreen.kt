@@ -120,8 +120,7 @@ fun AccountScreen(controller: AccountUiController, onDone: () -> Unit) {
                 ) { Text(stringResource(R.string.btn_registrarse)) }
             }
         } else {
-            // ui.session no es nulo en esta rama; el smart-cast no aplica a la propiedad del flujo de estado.
-            val session = ui.session!!
+            ui.session?.let { session ->
             Text(
                 text = session.email,
                 style = MaterialTheme.typography.titleMedium,
@@ -143,6 +142,7 @@ fun AccountScreen(controller: AccountUiController, onDone: () -> Unit) {
                 onClick = { controller.logout(); onDone() },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.btn_logout)) }
+            }
         }
     }
 }

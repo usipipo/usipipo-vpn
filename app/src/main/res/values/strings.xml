@@ -208,10 +208,6 @@
     <string name="btn_cancelar">Cancelar suscripción</string>
     <string name="label_plan_free">Gratis</string>
     <string name="label_plan_premium">Premium</string>
-    <string name="msg_cuenta_creada">Cuenta creada. Inicia sesión para obtener tu .conf.</string>
-    <string name="err_sin_conexion">Sin conexión a internet</string>
-    <string name="err_guardar_conf">No se pudo guardar el .conf</string>
-
     <!-- Importar -->
     <string name="import_title">Importar configuración</string>
     <string name="import_qr_subtitle">Importa una configuración desde un código QR.</string>

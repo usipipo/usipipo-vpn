@@ -57,7 +57,7 @@ class UsipipoApiRepository(private val client: HttpClient) {
     suspend fun register(email: String, password: String): Result<Unit> = runCatching {
         val response = client.post("/auth/register") {
             header(HttpHeaders.ContentType, "application/json")
-            setBody(json.encodeToString(RegisterRequest(email, password)))
+            setBody(json.encodeToString(RegisterRequest.serializer(), RegisterRequest(email, password)))
         }
         when (response.status) {
             HttpStatusCode.Created, HttpStatusCode.OK -> Unit
@@ -69,7 +69,7 @@ class UsipipoApiRepository(private val client: HttpClient) {
     suspend fun login(email: String, password: String): Result<String> = runCatching {
         val response = client.post("/auth/login") {
             header(HttpHeaders.ContentType, "application/json")
-            setBody(json.encodeToString(LoginRequest(email, password)))
+            setBody(json.encodeToString(LoginRequest.serializer(), LoginRequest(email, password)))
         }
         when (response.status) {
             HttpStatusCode.OK -> {
@@ -111,7 +111,7 @@ class UsipipoApiRepository(private val client: HttpClient) {
     suspend fun activateSubscription(email: String): Result<Unit> = runCatching {
         val response = client.post("/admin/activate-subscription") {
             header(HttpHeaders.ContentType, "application/json")
-            setBody(json.encodeToString(ActivateRequest(email)))
+            setBody(json.encodeToString(ActivateRequest.serializer(), ActivateRequest(email)))
         }
         when (response.status) {
             HttpStatusCode.OK, HttpStatusCode.NoContent, HttpStatusCode.Created -> Unit

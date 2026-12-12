@@ -24,7 +24,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.test.testDispatcher
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -68,7 +67,7 @@ class AccountViewModelTest {
 
     @Test
     fun `login exitoso guarda sesion y emite ui con session no nula`() = runTest {
-        Dispatchers.setMain(testDispatcher)
+        Dispatchers.setMain(dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -96,7 +95,7 @@ class AccountViewModelTest {
 
     @Test
     fun `credenciales invalidas emiten error y no dejan sesion`() = runTest {
-        Dispatchers.setMain(testDispatcher)
+        Dispatchers.setMain(dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -121,7 +120,7 @@ class AccountViewModelTest {
 
     @Test
     fun `logout borra ajustes y emite sesion nula`() = runTest {
-        Dispatchers.setMain(testDispatcher)
+        Dispatchers.setMain(dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -147,7 +146,7 @@ class AccountViewModelTest {
 
     @Test
     fun `fetchVpnConfig guarda el conf en el almacen cifrado`() = runTest {
-        Dispatchers.setMain(testDispatcher)
+        Dispatchers.setMain(dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             prefs.edit().putString("auth_token", "tok").apply()
@@ -176,7 +175,7 @@ class AccountViewModelTest {
 
     @Test
     fun `fetchVpnConfig sin token emite error`() = runTest {
-        Dispatchers.setMain(testDispatcher)
+        Dispatchers.setMain(dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)

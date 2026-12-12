@@ -6,6 +6,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import kotlinx.serialization.SerialName
@@ -56,7 +57,8 @@ class UsipipoApiRepository(private val client: HttpClient) {
     /** Crea una cuenta de usuario. Éxito: 201/200. Fallo: 409 (email duplicado), 429, red. */
     suspend fun register(email: String, password: String): Result<Unit> = runCatching {
         val response = client.post("/auth/register") {
-            setBody(RegisterRequest(email, password))
+            contentType(ContentType.Application.Json)
+            setBody(Json.encodeToString(RegisterRequest(email, password)))
         }
         when (response.status) {
             HttpStatusCode.Created, HttpStatusCode.OK -> Unit
@@ -67,7 +69,8 @@ class UsipipoApiRepository(private val client: HttpClient) {
     /** Valida credenciales y devuelve el JWT de acceso. Éxito: token. Fallo: 401, 429, red. */
     suspend fun login(email: String, password: String): Result<String> = runCatching {
         val response = client.post("/auth/login") {
-            setBody(LoginRequest(email, password))
+            contentType(ContentType.Application.Json)
+            setBody(Json.encodeToString(LoginRequest(email, password)))
         }
         when (response.status) {
             HttpStatusCode.OK -> {
@@ -108,7 +111,8 @@ class UsipipoApiRepository(private val client: HttpClient) {
     /** Activa (gratis, stub de admin) la suscripción de un email. */
     suspend fun activateSubscription(email: String): Result<Unit> = runCatching {
         val response = client.post("/admin/activate-subscription") {
-            setBody(ActivateRequest(email))
+            contentType(ContentType.Application.Json)
+            setBody(Json.encodeToString(ActivateRequest(email)))
         }
         when (response.status) {
             HttpStatusCode.OK, HttpStatusCode.NoContent, HttpStatusCode.Created -> Unit

@@ -69,7 +69,8 @@ class AccountViewModelTest {
 
     @Test
     fun `login exitoso guarda sesion y emite ui con session no nula`() = runBlocking {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val dispatcher = UnconfinedTestDispatcher()
+        Dispatchers.setMain(dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -82,6 +83,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "pass123")
+            dispatcher.advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertEquals("user@usipipo.com", ui.session?.email)
@@ -96,7 +98,8 @@ class AccountViewModelTest {
 
     @Test
     fun `credenciales invalidas emiten error y no dejan sesion`() = runBlocking {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val dispatcher = UnconfinedTestDispatcher()
+        Dispatchers.setMain(dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -109,6 +112,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "wrong")
+            dispatcher.advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.session)
@@ -120,7 +124,8 @@ class AccountViewModelTest {
 
     @Test
     fun `logout borra ajustes y emite sesion nula`() = runBlocking {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val dispatcher = UnconfinedTestDispatcher()
+        Dispatchers.setMain(dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -133,6 +138,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "pass123")
+            dispatcher.advanceUntilIdle()
             assertTrue(settings.authToken.isNotEmpty())
             vm.logout()
             assertEquals("", settings.authToken)
@@ -145,7 +151,8 @@ class AccountViewModelTest {
 
     @Test
     fun `fetchVpnConfig guarda el conf en el almacen cifrado`() = runBlocking {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val dispatcher = UnconfinedTestDispatcher()
+        Dispatchers.setMain(dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             prefs.edit().putString("auth_token", "tok").apply()
@@ -161,6 +168,7 @@ class AccountViewModelTest {
                 store,
             )
             vm.fetchVpnConfig()
+            dispatcher.advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.error)
@@ -173,7 +181,8 @@ class AccountViewModelTest {
 
     @Test
     fun `fetchVpnConfig sin token emite error`() = runBlocking {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val dispatcher = UnconfinedTestDispatcher()
+        Dispatchers.setMain(dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -183,6 +192,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.fetchVpnConfig()
+            dispatcher.advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertTrue(ui.error != null && ui.error.isNotEmpty())

@@ -20,7 +20,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
@@ -67,8 +68,8 @@ class AccountViewModelTest {
     }
 
     @Test
-    fun `login exitoso guarda sesion y emite ui con session no nula`() = runTest {
-        Dispatchers.setMain(testDispatcher)
+    fun `login exitoso guarda sesion y emite ui con session no nula`() = runBlocking {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -81,7 +82,6 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "pass123")
-            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertEquals("user@usipipo.com", ui.session?.email)
@@ -95,8 +95,8 @@ class AccountViewModelTest {
     }
 
     @Test
-    fun `credenciales invalidas emiten error y no dejan sesion`() = runTest {
-        Dispatchers.setMain(testDispatcher)
+    fun `credenciales invalidas emiten error y no dejan sesion`() = runBlocking {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -109,7 +109,6 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "wrong")
-            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.session)
@@ -120,8 +119,8 @@ class AccountViewModelTest {
     }
 
     @Test
-    fun `logout borra ajustes y emite sesion nula`() = runTest {
-        Dispatchers.setMain(testDispatcher)
+    fun `logout borra ajustes y emite sesion nula`() = runBlocking {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -134,7 +133,6 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "pass123")
-            advanceUntilIdle()
             assertTrue(settings.authToken.isNotEmpty())
             vm.logout()
             assertEquals("", settings.authToken)
@@ -146,8 +144,8 @@ class AccountViewModelTest {
     }
 
     @Test
-    fun `fetchVpnConfig guarda el conf en el almacen cifrado`() = runTest {
-        Dispatchers.setMain(testDispatcher)
+    fun `fetchVpnConfig guarda el conf en el almacen cifrado`() = runBlocking {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
         try {
             val prefs = FakeSharedPreferences()
             prefs.edit().putString("auth_token", "tok").apply()
@@ -163,7 +161,6 @@ class AccountViewModelTest {
                 store,
             )
             vm.fetchVpnConfig()
-            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.error)
@@ -175,8 +172,8 @@ class AccountViewModelTest {
     }
 
     @Test
-    fun `fetchVpnConfig sin token emite error`() = runTest {
-        Dispatchers.setMain(testDispatcher)
+    fun `fetchVpnConfig sin token emite error`() = runBlocking {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -186,7 +183,6 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.fetchVpnConfig()
-            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertTrue(ui.error != null && ui.error.isNotEmpty())

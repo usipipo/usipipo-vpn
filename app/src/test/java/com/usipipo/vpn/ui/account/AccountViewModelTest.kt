@@ -63,7 +63,7 @@ class AccountViewModelTest {
     }
 
     /** Espera a que la corrutina de viewModelScope termine (isLoading pasa a false). */
-    private suspend fun waitUntilIdle(vm: AccountViewModel) {
+    private suspend fun TestScope.waitUntilIdle(vm: AccountViewModel) {
         repeat(50) {
             if (!vm.ui.value.isLoading) return
             advanceUntilIdle()

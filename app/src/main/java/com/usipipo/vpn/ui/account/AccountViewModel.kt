@@ -26,7 +26,7 @@ class AccountViewModel(
 ) : ViewModel(), AccountUiController {
 
     private val _ui = MutableStateFlow(AccountUiState())
-    open val ui: StateFlow<AccountUiState> = _ui.asStateFlow()
+    override val ui: StateFlow<AccountUiState> = _ui.asStateFlow()
 
     /** Sesion actual reconstruida de los ajustes (persiste entre reinicios de la app). */
     open val session: AuthSession?
@@ -45,7 +45,7 @@ class AccountViewModel(
         }
 
     /** Inicia sesion: valida credenciales, guarda JWT/email/plan y emite la sesion. */
-    fun login(email: String, password: String) = viewModelScope.launch {
+    override fun login(email: String, password: String) = viewModelScope.launch {
         _ui.value = _ui.value.copy(isLoading = true, error = null)
         repository.login(email, password).fold(
             onSuccess = { token ->
@@ -71,7 +71,7 @@ class AccountViewModel(
     }
 
     /** Registra una cuenta nueva. Exito: 201/200. Activa suscripcion (gratis, Phase 0) y avisa para iniciar sesion. */
-    fun register(email: String, password: String) = viewModelScope.launch {
+    override fun register(email: String, password: String) = viewModelScope.launch {
         _ui.value = _ui.value.copy(isLoading = true, error = null)
         repository.register(email, password).fold(
             onSuccess = {
@@ -94,7 +94,7 @@ class AccountViewModel(
     }
 
     /** Descarga el .conf de la peer activa y lo guarda cifrado en el almacén. */
-    fun fetchVpnConfig() = viewModelScope.launch {
+    override fun fetchVpnConfig() = viewModelScope.launch {
         val token = appSettings.authToken
         if (token.isBlank()) {
             _ui.value = _ui.value.copy(error = "Inicia sesion primero")
@@ -126,7 +126,7 @@ class AccountViewModel(
     }
 
     /** Cierra sesion: borra token, email y plan de los ajustes y emite sesion nula. */
-    fun logout() {
+    override fun logout() {
         appSettings.clearAuth()
         _ui.value = _ui.value.copy(session = null, error = null)
     }

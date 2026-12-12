@@ -37,7 +37,7 @@ class SettingsViewModel(
         // «—» es el resumen del resto de secciones sin valor que mostrar; la fila de
         // Acerca de lo hereda del grupo «Más», como Pantalla inicial en el suyo.
         SettingsRoute.About -> "—"
-        SettingsRoute.Account -> appSettings.authEmail.takeIf { it.isNotBlank() }
+        SettingsRoute.Account -> appSettings.authEmail.takeIf { it.isNotBlank() } ?: ""
     }
 
     private fun rutasResumen(): String {

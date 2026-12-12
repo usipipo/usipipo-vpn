@@ -183,7 +183,7 @@ fun SettingsNavigation(
 
             SettingsRoute.Account -> AccountRoute(
                 container = container,
-                onBack = { onRouteChange(null) },
+                onDone = { onRouteChange(null) },
             )
         }
     }

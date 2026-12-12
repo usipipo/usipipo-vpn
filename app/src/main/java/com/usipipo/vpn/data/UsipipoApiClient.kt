@@ -5,12 +5,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
-import io.ktor.client.plugins.http.HttpTimeout
-import io.ktor.client.plugins.logging.Level
-import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.url
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
@@ -38,12 +34,6 @@ object UsipipoApiClient {
         }
         defaultRequest {
             url(baseUrl)
-            header(HttpHeaders.ContentType, ContentType.Application.Json.value)
-            header(HttpHeaders.Accept, ContentType.Application.Json.value)
-        }
-        install(Logging) {
-            // Logging básico solo en debug: evita filtrar cabeceras (p.ej. Authorization) en release.
-            level = if (BuildConfig.DEBUG) Level.DEBUG else Level.NONE
         }
     }
 }

@@ -1,27 +1,29 @@
 package com.usipipo.vpn.ui.account
 
 import com.usipipo.vpn.data.ConfigStore
-import com.usipipo.vpn.domain.SavedConfig
 import com.usipipo.vpn.data.UsipipoApiRepository
+import com.usipipo.vpn.domain.SavedConfig
 import com.usipipo.vpn.settings.AppSettings
 import com.usipipo.vpn.settings.FakeSharedPreferences
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.addHandler
+import io.ktor.client.engine.mock.mockEngine
+import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import io.ktor.client.engine.mock.respond
 import io.ktor.utils.io.ByteReadChannel
+import kotlinx.coroutines.MainCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.TestMainDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.TestCoroutineDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,7 +41,7 @@ class AccountViewModelTest {
     private fun mockClient(status: HttpStatusCode = HttpStatusCode.OK, body: String = ""): HttpClient =
         HttpClient(MockEngine) {
             install(ContentNegotiation) {
-                json(this.json)
+                json(this@AccountViewModelTest.json)
             }
             mockEngine {
                 addHandler { request ->
@@ -82,14 +84,14 @@ class AccountViewModelTest {
 
     @Test
     fun `login exitoso guarda sesion y emite ui con session no nula`() = runBlocking {
-        setMain(TestMainDispatcher())
+        MainCoroutineDispatcher.setTestDispatcher(TestCoroutineDispatcher())
         try {
             val vm = newViewModel(
                 status = HttpStatusCode.OK,
-                body = json.encodeToString(mapOf("access_token" to "tok-123", "token_type" to "bearer")),
+                body = """{"access_token":"tok-123","token_type":"bearer"}""",
             )
             vm.login("user@usipipo.com", "pass123")
-            runCurrent()
+            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertEquals("user@usipipo.com", ui.session?.email)
@@ -98,85 +100,86 @@ class AccountViewModelTest {
             assertEquals("user@usipipo.com", settings.authEmail)
             assertEquals("free", settings.authPlan)
         } finally {
-            resetMain()
+            MainCoroutineDispatcher.resetTestDispatcher()
         }
     }
 
     @Test
     fun `credenciales invalidas emiten error y no dejan sesion`() = runBlocking {
-        setMain(TestMainDispatcher())
+        MainCoroutineDispatcher.setTestDispatcher(TestCoroutineDispatcher())
         try {
             val vm = newViewModel(
                 status = HttpStatusCode.Unauthorized,
-                body = json.encodeToString(mapOf("detail" to "Credenciales inválidas")),
+                body = """{"detail":"Credenciales inválidas"}""",
             )
             vm.login("user@usipipo.com", "wrong")
-            runCurrent()
+            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.session)
             assertTrue(ui.error != null && ui.error.isNotEmpty())
         } finally {
-            resetMain()
+            MainCoroutineDispatcher.resetTestDispatcher()
         }
     }
 
     @Test
     fun `logout borra ajustes y emite sesion nula`() = runBlocking {
-        setMain(TestMainDispatcher())
+        MainCoroutineDispatcher.setTestDispatcher(TestCoroutineDispatcher())
         try {
             val vm = newViewModel(
                 status = HttpStatusCode.OK,
-                body = json.encodeToString(mapOf("access_token" to "tok", "token_type" to "bearer")),
+                body = """{"access_token":"tok","token_type":"bearer"}""",
             )
             vm.login("user@usipipo.com", "pass123")
+            advanceUntilIdle()
             assertTrue(settings.authToken.isNotEmpty())
             vm.logout()
             assertEquals("", settings.authToken)
             assertEquals("", settings.authEmail)
             assertNull(vm.ui.value.session)
         } finally {
-            resetMain()
+            MainCoroutineDispatcher.resetTestDispatcher()
         }
     }
 
     @Test
     fun `fetchVpnConfig guarda el conf en el almacen cifrado`() = runBlocking {
-        setMain(TestMainDispatcher())
+        MainCoroutineDispatcher.setTestDispatcher(TestCoroutineDispatcher())
         try {
             prefs.edit().putString(AppSettings.KEY_AUTH_TOKEN, "tok").apply()
             prefs.edit().putString(AppSettings.KEY_AUTH_EMAIL, "user@usipipo.com").apply()
             val store = FakeConfigStore()
             val client = mockClient(
                 status = HttpStatusCode.OK,
-                body = json.encodeToString(mapOf("conf" to "[Interface]\nAddress = 10.66.66.2/24\n")),
+                body = """{"conf":"[Interface]\nAddress = 10.66.66.2/24\n"}""",
             )
             val repository = UsipipoApiRepository(client)
             val vm = AccountViewModel(repository, settings, store)
             vm.fetchVpnConfig()
-            runCurrent()
+            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.error)
             assertEquals("user@usipipo.com", store.saved?.first)
             assertTrue(store.saved?.second?.contains("[Interface]") == true)
         } finally {
-            resetMain()
+            MainCoroutineDispatcher.resetTestDispatcher()
         }
     }
 
     @Test
-    fun `fetchVpnConfig sin sesion emite error y no guarda nada`() = runBlocking {
-        setMain(TestMainDispatcher())
+    fun `fetchVpnConfig sin token emite error`() = runBlocking {
+        MainCoroutineDispatcher.setTestDispatcher(TestCoroutineDispatcher())
         try {
-            val store = FakeConfigStore()
             val vm = newViewModel()
             vm.fetchVpnConfig()
+            advanceUntilIdle()
             val ui = vm.ui.value
-            assertTrue(ui.error != null)
-            assertNull(store.saved)
+            assertFalse(ui.isLoading)
+            assertTrue(ui.error != null && ui.error.isNotEmpty())
         } finally {
-            resetMain()
+            MainCoroutineDispatcher.resetTestDispatcher()
         }
     }
 }

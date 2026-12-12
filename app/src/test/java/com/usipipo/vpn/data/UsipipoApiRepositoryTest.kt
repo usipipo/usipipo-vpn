@@ -2,17 +2,18 @@ package com.usipipo.vpn.data
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.addHandler
+import io.ktor.client.engine.mock.mockEngine
+import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import io.ktor.client.engine.mock.respond
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.encodeToString
 import org.junit.Test
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -28,7 +29,7 @@ class UsipipoApiRepositoryTest {
     private fun server(status: HttpStatusCode = HttpStatusCode.OK, body: String = ""): HttpClient =
         HttpClient(MockEngine) {
             install(ContentNegotiation) {
-                json(this.json)
+                json(this@UsipipoApiRepositoryTest.json)
             }
             mockEngine {
                 addHandler { request ->
@@ -46,67 +47,67 @@ class UsipipoApiRepositoryTest {
     fun `login exitoso devuelve el token`() = runBlocking {
         val client = server(
             status = HttpStatusCode.OK,
-            body = json.encodeToString(mapOf("access_token" to "abc.def.ghi", "token_type" to "bearer")),
+            body = """{"access_token":"abc.def.ghi","token_type":"bearer"}""",
         )
         val repo = UsipipoApiRepository(client)
         val result = repo.login("user@usipipo.com", "pass123")
         assertTrue(result.isSuccess)
         assertEquals("abc.def.ghi", result.getOrThrow())
         assertNotNull(lastRequest)
-        assertEquals("/auth/login", lastRequest?.url?.path)
+        assertEquals("/auth/login", lastRequest?.url?.encodedPath)
     }
 
     @Test
     fun `credenciales invalidas devuelve fallo 401`() = runBlocking {
         val client = server(
             status = HttpStatusCode.Unauthorized,
-            body = json.encodeToString(mapOf("detail" to "Credenciales inválidas")),
+            body = """{"detail":"Credenciales inválidas"}""",
         )
         val repo = UsipipoApiRepository(client)
         val result = repo.login("user@usipipo.com", "wrong")
         assertTrue(result.isFailure)
         assertNotNull(lastRequest)
-        assertEquals("/auth/login", lastRequest?.url?.path)
+        assertEquals("/auth/login", lastRequest?.url?.encodedPath)
     }
 
     @Test
     fun `email duplicado devuelve fallo 409`() = runBlocking {
         val client = server(
             status = HttpStatusCode.Conflict,
-            body = json.encodeToString(mapOf("detail" to "Email ya registrado")),
+            body = """{"detail":"Email ya registrado"}""",
         )
         val repo = UsipipoApiRepository(client)
         val result = repo.register("user@usipipo.com", "pass123")
         assertTrue(result.isFailure)
         assertNotNull(lastRequest)
-        assertEquals("/auth/register", lastRequest?.url?.path)
+        assertEquals("/auth/register", lastRequest?.url?.encodedPath)
     }
 
     @Test
     fun `getVpnConfig con token invalido devuelve fallo 401`() = runBlocking {
         val client = server(
             status = HttpStatusCode.Unauthorized,
-            body = json.encodeToString(mapOf("detail" to "Token inválido")),
+            body = """{"detail":"Token inválido"}""",
         )
         val repo = UsipipoApiRepository(client)
         val result = repo.getVpnConfig("invalido")
         assertTrue(result.isFailure)
         assertNotNull(lastRequest)
-        assertEquals("/vpn/config", lastRequest?.url?.path)
+        assertEquals("/vpn/config", lastRequest?.url?.encodedPath)
         assertEquals("Bearer invalido", lastRequest?.headers?.get(HttpHeaders.Authorization))
     }
 
     @Test
-    fun `.conf malformado sin campo conf no se decodifica`() = runBlocking {
+    fun `conf malformado sin campo conf no se decodifica`() = runBlocking {
         val client = server(
             status = HttpStatusCode.OK,
-            body = json.encodeToString(mapOf("otro" to "valor")),
+            body = """{"otro":"valor"}""",
         )
         val repo = UsipipoApiRepository(client)
         val result = repo.getVpnConfig("tok")
         assertTrue(result.isFailure)
         assertNotNull(lastRequest)
-        assertEquals("/vpn/config", lastRequest?.url?.path)
+        assertEquals("/vpn/config", lastRequest?.url?.encodedPath)
         assertEquals("Bearer tok", lastRequest?.headers?.get(HttpHeaders.Authorization))
     }
 
@@ -120,7 +121,7 @@ class UsipipoApiRepositoryTest {
         val result = repo.cancel("tok")
         assertTrue(result.isSuccess)
         assertNotNull(lastRequest)
-        assertEquals("/vpn/cancel", lastRequest?.url?.path)
+        assertEquals("/vpn/cancel", lastRequest?.url?.encodedPath)
         assertEquals("Bearer tok", lastRequest?.headers?.get(HttpHeaders.Authorization))
     }
 
@@ -128,13 +129,13 @@ class UsipipoApiRepositoryTest {
     fun `cancel con token invalido devuelve fallo 401`() = runBlocking {
         val client = server(
             status = HttpStatusCode.Unauthorized,
-            body = json.encodeToString(mapOf("detail" to "Token inválido")),
+            body = """{"detail":"Token inválido"}""",
         )
         val repo = UsipipoApiRepository(client)
         val result = repo.cancel("invalido")
         assertTrue(result.isFailure)
         assertNotNull(lastRequest)
-        assertEquals("/vpn/cancel", lastRequest?.url?.path)
+        assertEquals("/vpn/cancel", lastRequest?.url?.encodedPath)
     }
 
     @Test
@@ -147,19 +148,19 @@ class UsipipoApiRepositoryTest {
         val result = repo.activateSubscription("user@usipipo.com")
         assertTrue(result.isSuccess)
         assertNotNull(lastRequest)
-        assertEquals("/admin/activate-subscription", lastRequest?.url?.path)
+        assertEquals("/admin/activate-subscription", lastRequest?.url?.encodedPath)
     }
 
     @Test
     fun `activateSubscription fallo devuelve fallo`() = runBlocking {
         val client = server(
             status = HttpStatusCode.InternalServerError,
-            body = json.encodeToString(mapOf("detail" to "Error interno")),
+            body = """{"detail":"Error interno"}""",
         )
         val repo = UsipipoApiRepository(client)
         val result = repo.activateSubscription("user@usipipo.com")
         assertTrue(result.isFailure)
         assertNotNull(lastRequest)
-        assertEquals("/admin/activate-subscription", lastRequest?.url?.path)
+        assertEquals("/admin/activate-subscription", lastRequest?.url?.encodedPath)
     }
 }

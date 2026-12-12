@@ -130,7 +130,7 @@ internal val SETTINGS_GROUPS = listOf(
     ),
     SettingsGroup(
         R.string.settings_group_app,
-        entries = listOf(notifications, updates, backup, storage, diagnosis),
+        entries = listOf(notifications, updates, backup, storage, diagnosis, account),
     ),
 )
 

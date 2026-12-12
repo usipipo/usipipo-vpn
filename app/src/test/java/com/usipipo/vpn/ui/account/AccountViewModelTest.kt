@@ -67,7 +67,7 @@ class AccountViewModelTest {
 
     @Test
     fun `login exitoso guarda sesion y emite ui con session no nula`() = runTest {
-        Dispatchers.setMain(dispatcher)
+        Dispatchers.setMain(testContext.dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -95,7 +95,7 @@ class AccountViewModelTest {
 
     @Test
     fun `credenciales invalidas emiten error y no dejan sesion`() = runTest {
-        Dispatchers.setMain(dispatcher)
+        Dispatchers.setMain(testContext.dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -120,7 +120,7 @@ class AccountViewModelTest {
 
     @Test
     fun `logout borra ajustes y emite sesion nula`() = runTest {
-        Dispatchers.setMain(dispatcher)
+        Dispatchers.setMain(testContext.dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)
@@ -146,7 +146,7 @@ class AccountViewModelTest {
 
     @Test
     fun `fetchVpnConfig guarda el conf en el almacen cifrado`() = runTest {
-        Dispatchers.setMain(dispatcher)
+        Dispatchers.setMain(testContext.dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             prefs.edit().putString("auth_token", "tok").apply()
@@ -175,7 +175,7 @@ class AccountViewModelTest {
 
     @Test
     fun `fetchVpnConfig sin token emite error`() = runTest {
-        Dispatchers.setMain(dispatcher)
+        Dispatchers.setMain(testContext.dispatcher)
         try {
             val prefs = FakeSharedPreferences()
             val settings = AppSettings(prefs)

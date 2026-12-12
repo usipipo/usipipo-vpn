@@ -4,7 +4,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -19,10 +18,8 @@ import org.junit.Assert.assertTrue
 
 class UsipipoApiRepositoryTest {
 
-    private val json = Json { ignoreUnknownKeys = true }
-
     /** Último request HTTP que llegó al mock (para validar endpoint y headers). */
-    private var lastRequest: HttpRequestBuilder? = null
+    private var lastRequest: io.ktor.client.request.HttpRequestData? = null
 
     private fun server(status: HttpStatusCode = HttpStatusCode.OK, body: String = ""): HttpClient =
         HttpClient(MockEngine { request ->
@@ -34,7 +31,7 @@ class UsipipoApiRepositoryTest {
             )
         }) {
             install(ContentNegotiation) {
-                json(this@UsipipoApiRepositoryTest.json)
+                json(Json { ignoreUnknownKeys = true })
             }
         }
 

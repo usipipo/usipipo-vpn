@@ -44,6 +44,7 @@
     <string name="settings_backup">Copia de seguridad</string>
     <string name="settings_storage">Almacenamiento</string>
     <string name="settings_diagnosis">Diagnóstico</string>
+    <string name="settings_account">Cuenta</string>
 
     <!-- Pantalla inicial y panel -->
     <string name="homescreen_title">Pantalla inicial y panel</string>
@@ -196,11 +197,24 @@
     <string name="cd_favorite_add">Marcar %1$s como favorito</string>
     <string name="cd_favorite_remove">Quitar %1$s de favoritos</string>
 
+    <!-- Cuenta (usipipo-ctrl) -->
+    <string name="title_account">Cuenta</string>
+    <string name="label_email">Correo electrónico</string>
+    <string name="label_password">Contraseña</string>
+    <string name="btn_login">Iniciar sesión</string>
+    <string name="btn_registrarse">Crear cuenta</string>
+    <string name="btn_logout">Cerrar sesión</string>
+    <string name="btn_download_conf">Descargar .conf de usipipo</string>
+    <string name="btn_cancelar">Cancelar suscripción</string>
+    <string name="label_plan_free">Gratis</string>
+    <string name="label_plan_premium">Premium</string>
     <!-- Importar -->
     <string name="import_title">Importar configuración</string>
     <string name="import_qr_subtitle">Importa una configuración desde un código QR.</string>
     <string name="import_file_title">Importar archivo</string>
     <string name="import_file_subtitle">Selecciona un archivo .conf de tu dispositivo.</string>
+    <string name="premium_prompt">¿Quieres usipipo VPN premium?</string>
+    <string name="premium_subtitle">Crea una cuenta y obtén tu configuración directamente desde la API.</string>
     <string name="scan_qr">Escanear código QR</string>
     <string name="scan_prompt">Apunta al código QR de tu configuración</string>
     <string name="name_label">Nombre</string>

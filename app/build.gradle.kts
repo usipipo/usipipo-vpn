@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // Firma de la release. Las cuatro variables de entorno las inyecta GitHub Actions al
@@ -59,6 +60,10 @@ android {
         // Token del proveedor principal de geolocalización. Vacío si el secret no
         // está disponible: la app sigue funcionando (sin país, o con el respaldo).
         buildConfigField("String", "IPINFO_TOKEN", "\"$ipinfoToken\"")
+
+        // Base URL de la API de control plane usipipo-ctrl. Se inyecta por build;
+        // el cliente lee BuildConfig con fallback al endpoint de produccion.
+        buildConfigField("String", "USIPIPO_API_BASE_URL", "\"https://api.usipipo.dpdns.org\"")
     }
 
     buildTypes {
@@ -103,6 +108,13 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.kotlinx.coroutines.android)
 
+    // Cliente HTTP de la API de usipipo-ctrl: Ktor con JSON (serialización de Kotlin).
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.json)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.client.cio)
+    implementation(libs.kotlinx.serialization.json)
+
     // Motor del túnel (librería oficial de WireGuard para Android)
     implementation(libs.wireguard.tunnel)
 
@@ -125,4 +137,5 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.json)
+    testImplementation(libs.ktor.client.mock)
 }

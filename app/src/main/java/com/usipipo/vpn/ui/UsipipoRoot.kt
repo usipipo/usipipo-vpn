@@ -139,6 +139,10 @@ fun UsipipoRoot(
                     MainTab.Import -> ImportRoute(
                         container = container,
                         onDone = { tab = MainTab.Home },
+                        onOpenAccount = {
+                            tab = MainTab.Settings
+                            settingsRoute = SettingsRoute.Account
+                        },
                     )
                 }
             }

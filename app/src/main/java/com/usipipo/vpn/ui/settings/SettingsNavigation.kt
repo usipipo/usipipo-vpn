@@ -29,6 +29,7 @@ import com.usipipo.vpn.ui.settings.homescreen.HomeScreenSettingsRoute
 import com.usipipo.vpn.ui.settings.notifications.NotificationsRoute
 import com.usipipo.vpn.ui.settings.routes.RoutesRoute
 import com.usipipo.vpn.ui.settings.security.SecurityRoute
+import com.usipipo.vpn.ui.account.AccountRoute
 import com.usipipo.vpn.ui.settings.storage.StorageRoute
 import com.usipipo.vpn.ui.settings.storage.StorageSizes
 import com.usipipo.vpn.ui.settings.updates.UpdatesRoute
@@ -178,6 +179,11 @@ fun SettingsNavigation(
                     )
                 },
                 onBack = { onRouteChange(null) },
+            )
+
+            SettingsRoute.Account -> AccountRoute(
+                container = container,
+                onDone = { onRouteChange(null) },
             )
         }
     }

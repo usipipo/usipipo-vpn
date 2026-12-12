@@ -14,4 +14,5 @@ enum class SettingsRoute {
     Storage,
     Diagnosis,
     About,
+    Account,
 }

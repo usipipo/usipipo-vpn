@@ -7,6 +7,8 @@ import com.usipipo.vpn.data.ConfigTextReader
 import com.usipipo.vpn.data.EncryptedFileConfigStore
 import com.usipipo.vpn.data.KeystoreCrypto
 import com.usipipo.vpn.data.StorageWipe
+import com.usipipo.vpn.data.UsipipoApiClient
+import com.usipipo.vpn.data.UsipipoApiRepository
 import com.usipipo.vpn.data.geo.CountryRepository
 import com.usipipo.vpn.data.geo.GeoLocator
 import com.usipipo.vpn.data.geo.IpinfoLiteClient
@@ -65,6 +67,13 @@ class AppContainer(context: Context) {
     }
 
     val configImporter: ConfigImporter by lazy { ConfigImporter() }
+
+    val usipipoApiClient: UsipipoApiClient by lazy { UsipipoApiClient }
+
+    /** Repositorio de la API de usipipo-ctrl: reusa el HttpClient compartido de [usipipoApiClient]. */
+    val usipipoApiRepository: UsipipoApiRepository by lazy {
+        UsipipoApiRepository(usipipoApiClient.client)
+    }
 
     val diagnosticsSettings: DiagnosticsSettings by lazy { DiagnosticsSettings(appContext) }
 

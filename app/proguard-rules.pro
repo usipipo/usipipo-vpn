@@ -17,3 +17,11 @@
 # javax.annotation.meta.TypeQualifierDefault). No están en el classpath y su
 # retención es CLASS: no se leen en runtime, así que se silencian.
 -dontwarn javax.annotation.**
+
+# slf4j-api llega como dependencia transitiva de Ktor client, pero la app no
+# trae ningún binding de slf4j (slf4j-simple, logback…). Al hacer minify en
+# release, R8 falla porque LoggerFactory.bind() referencia
+# org.slf4j.impl.StaticLoggerBinder y no lo encuentra en el classpath. Sin
+# binding, slf4j usa su logger NOP y la app funciona igual, así que solo se
+# silencia la advertencia de R8 en lugar de agregar una librería al APK.
+-dontwarn org.slf4j.impl.**

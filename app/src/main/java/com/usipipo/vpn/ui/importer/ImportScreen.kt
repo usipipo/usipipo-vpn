@@ -47,7 +47,7 @@ import com.usipipo.vpn.ui.components.IconTile
 import com.usipipo.vpn.ui.components.UsipipoCard
 
 @Composable
-fun ImportScreen(vm: ImportViewModel, onDone: () -> Unit) {
+fun ImportScreen(vm: ImportViewModel, onDone: () -> Unit, onOpenAccount: () -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -113,6 +113,13 @@ fun ImportScreen(vm: ImportViewModel, onDone: () -> Unit) {
                         subtitle = R.string.import_file_subtitle,
                         // Los .conf no tienen un tipo MIME fiable: se permite cualquier archivo.
                         onClick = { filePicker.launch(arrayOf("*/*")) },
+                    )
+
+                    ImportOptionCard(
+                        icon = R.drawable.ic_account,
+                        title = R.string.premium_prompt,
+                        subtitle = R.string.premium_subtitle,
+                        onClick = onOpenAccount,
                     )
 
                     ui.error?.let { error ->

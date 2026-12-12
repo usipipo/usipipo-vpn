@@ -11,6 +11,7 @@ import com.usipipo.vpn.AppContainer
 fun ImportRoute(
     container: AppContainer,
     onDone: () -> Unit,
+    onOpenAccount: () -> Unit,
 ) {
     val vm = viewModel<ImportViewModel>(
         factory = viewModelFactory {
@@ -18,5 +19,5 @@ fun ImportRoute(
         },
     )
 
-    ImportScreen(vm = vm, onDone = onDone)
+    ImportScreen(vm = vm, onDone = onDone, onOpenAccount = onOpenAccount)
 }

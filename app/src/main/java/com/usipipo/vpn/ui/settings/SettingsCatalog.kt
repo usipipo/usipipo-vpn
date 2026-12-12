@@ -95,6 +95,12 @@ private val about = SettingsEntry(
     R.string.about_title,
 )
 
+private val account = SettingsEntry(
+    SettingsRoute.Account,
+    R.drawable.ic_account,
+    R.string.settings_account,
+)
+
 /** Todas las secciones con pantalla, una por ruta del enum. */
 internal val SETTINGS_ENTRIES = listOf(
     appearance,
@@ -109,6 +115,7 @@ internal val SETTINGS_ENTRIES = listOf(
     storage,
     diagnosis,
     about,
+    account,
 )
 
 /** Los grupos del hub, en el orden en que se pintan. */
@@ -123,7 +130,7 @@ internal val SETTINGS_GROUPS = listOf(
     ),
     SettingsGroup(
         R.string.settings_group_app,
-        entries = listOf(notifications, updates, backup, storage, diagnosis),
+        entries = listOf(notifications, updates, backup, storage, diagnosis, account),
     ),
 )
 

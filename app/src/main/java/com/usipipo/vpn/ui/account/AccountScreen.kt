@@ -25,6 +25,8 @@ import com.usipipo.vpn.R
 import com.usipipo.vpn.domain.AuthSession
 import com.usipipo.vpn.ui.components.AppHeader
 import com.usipipo.vpn.ui.components.UsipipoCard
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,9 +37,9 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 interface AccountUiController {
     val ui: StateFlow<AccountViewModel.AccountUiState>
-    fun login(email: String, password: String)
-    fun register(email: String, password: String)
-    fun fetchVpnConfig()
+    fun login(email: String, password: String): Job
+    fun register(email: String, password: String): Job
+    fun fetchVpnConfig(): Job
     fun logout()
 }
 
@@ -183,8 +185,8 @@ private class FakeAccountViewModel(
 ) : AccountUiController {
     override val ui: StateFlow<AccountViewModel.AccountUiState> =
         MutableStateFlow(AccountViewModel.AccountUiState(session = session)).asStateFlow()
-    override fun login(email: String, password: String) {}
-    override fun register(email: String, password: String) {}
-    override fun fetchVpnConfig() {}
+    override fun login(email: String, password: String): Job = CompletableJob()
+    override fun register(email: String, password: String): Job = CompletableJob()
+    override fun fetchVpnConfig(): Job = CompletableJob()
     override fun logout() {}
 }

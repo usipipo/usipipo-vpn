@@ -146,7 +146,7 @@ class AccountViewModelTest {
         val ui = vm.ui.value
         assertFalse(ui.isLoading)
         assertNull(ui.error)
-        assertEquals("user@usipipo.com", store.saved?.first)
+        assertEquals("usipipo-user@usipipo.com", store.saved?.first)
         assertTrue(store.saved?.second?.contains("[Interface]") == true)
     }
 

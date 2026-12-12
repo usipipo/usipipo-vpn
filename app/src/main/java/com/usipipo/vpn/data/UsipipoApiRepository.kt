@@ -14,15 +14,15 @@ import kotlinx.serialization.json.Json
 
 /** Cuerpo de la petición de registro. */
 @Serializable
-private data class RegisterRequest(val email: String, val password: String)
+internal data class RegisterRequest(val email: String, val password: String)
 
 /** Cuerpo de la petición de login. */
 @Serializable
-private data class LoginRequest(val email: String, val password: String)
+internal data class LoginRequest(val email: String, val password: String)
 
 /** Cuerpo de la petición de activación de suscripción (admin stub). */
 @Serializable
-private data class ActivateRequest(val email: String)
+internal data class ActivateRequest(val email: String)
 
 /** Respuesta de login: JWT Bearer. */
 @Serializable

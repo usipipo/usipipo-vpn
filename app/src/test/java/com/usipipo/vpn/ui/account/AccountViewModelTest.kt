@@ -16,13 +16,13 @@ import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,6 +30,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountViewModelTest {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -65,17 +66,8 @@ class AccountViewModelTest {
         override suspend fun clearGeoCache() {}
     }
 
-    /** Ejecuta corrutinas pendientes de viewModelScope hasta que isLoading sea false. */
-    private fun waitUntilIdle(testDispatcher: StandardTestDispatcher, vm: AccountViewModel) {
-        repeat(50) {
-            testDispatcher.advanceUntilIdle()
-            if (!vm.ui.value.isLoading) return
-        }
-    }
-
     @Test
-    fun `login exitoso guarda sesion y emite ui con session no nula`() = runBlocking {
-        val testDispatcher = StandardTestDispatcher()
+    fun `login exitoso guarda sesion y emite ui con session no nula`() = runTest {
         Dispatchers.setMain(testDispatcher)
         try {
             val prefs = FakeSharedPreferences()
@@ -89,7 +81,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "pass123")
-            waitUntilIdle(testDispatcher, vm)
+            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertEquals("user@usipipo.com", ui.session?.email)
@@ -103,8 +95,7 @@ class AccountViewModelTest {
     }
 
     @Test
-    fun `credenciales invalidas emiten error y no dejan sesion`() = runBlocking {
-        val testDispatcher = StandardTestDispatcher()
+    fun `credenciales invalidas emiten error y no dejan sesion`() = runTest {
         Dispatchers.setMain(testDispatcher)
         try {
             val prefs = FakeSharedPreferences()
@@ -118,7 +109,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "wrong")
-            waitUntilIdle(testDispatcher, vm)
+            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.session)
@@ -129,8 +120,7 @@ class AccountViewModelTest {
     }
 
     @Test
-    fun `logout borra ajustes y emite sesion nula`() = runBlocking {
-        val testDispatcher = StandardTestDispatcher()
+    fun `logout borra ajustes y emite sesion nula`() = runTest {
         Dispatchers.setMain(testDispatcher)
         try {
             val prefs = FakeSharedPreferences()
@@ -144,7 +134,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.login("user@usipipo.com", "pass123")
-            waitUntilIdle(testDispatcher, vm)
+            advanceUntilIdle()
             assertTrue(settings.authToken.isNotEmpty())
             vm.logout()
             assertEquals("", settings.authToken)
@@ -156,8 +146,7 @@ class AccountViewModelTest {
     }
 
     @Test
-    fun `fetchVpnConfig guarda el conf en el almacen cifrado`() = runBlocking {
-        val testDispatcher = StandardTestDispatcher()
+    fun `fetchVpnConfig guarda el conf en el almacen cifrado`() = runTest {
         Dispatchers.setMain(testDispatcher)
         try {
             val prefs = FakeSharedPreferences()
@@ -174,7 +163,7 @@ class AccountViewModelTest {
                 store,
             )
             vm.fetchVpnConfig()
-            waitUntilIdle(testDispatcher, vm)
+            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertNull(ui.error)
@@ -186,8 +175,7 @@ class AccountViewModelTest {
     }
 
     @Test
-    fun `fetchVpnConfig sin token emite error`() = runBlocking {
-        val testDispatcher = StandardTestDispatcher()
+    fun `fetchVpnConfig sin token emite error`() = runTest {
         Dispatchers.setMain(testDispatcher)
         try {
             val prefs = FakeSharedPreferences()
@@ -198,7 +186,7 @@ class AccountViewModelTest {
                 FakeConfigStore(),
             )
             vm.fetchVpnConfig()
-            waitUntilIdle(testDispatcher, vm)
+            advanceUntilIdle()
             val ui = vm.ui.value
             assertFalse(ui.isLoading)
             assertTrue(ui.error != null && ui.error.isNotEmpty())

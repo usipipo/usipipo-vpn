@@ -2,7 +2,7 @@ package com.usipipo.vpn.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.usipipo.vpn.settings.AppSettings
@@ -35,6 +35,6 @@ private fun AppSettings.readAppearance(): AppearanceState = AppearanceState(
 @Composable
 fun rememberAppearanceState(appSettings: AppSettings): AppearanceState {
     val flow = remember(appSettings) { appSettings.observe { appSettings.readAppearance() } }
-    val state by flow.collectAsState(initial = appSettings.readAppearance())
+    val state by flow.collectAsStateWithLifecycle(initial = appSettings.readAppearance())
     return state
 }

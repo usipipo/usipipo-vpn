@@ -237,7 +237,7 @@ jobs:
             | awk -v t="$TAG" '$0 != t {print; exit}')" || true
           if [ -n "$PREVIOUS_TAG" ]; then
             NOTES="$(git log "${PREVIOUS_TAG}..HEAD" --pretty=format:'- %s (%h)' \
-              | grep -Ei '^(feat|fix|chore|docs|refactor|perf|test|build|ci):' || true)"
+              | grep -Ei '^- (feat|fix|chore|docs|refactor|perf|test|build|ci)(\([a-zA-Z0-9_-]+\))?:' || true)"
           else
             NOTES=""
           fi

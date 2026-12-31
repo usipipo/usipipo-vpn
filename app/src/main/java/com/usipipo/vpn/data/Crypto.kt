@@ -48,7 +48,10 @@ class KeystoreCrypto(private val alias: String = DEFAULT_ALIAS) : Crypto {
     }
 
     override fun decrypt(blob: ByteArray): ByteArray {
-        val ivLength = blob[0].toInt()
+        val ivLength = blob.getOrNull(0)?.toInt() ?: throw IllegalArgumentException("Payload vacío")
+        if (ivLength !in 1..IV_LENGTH_MAX || blob.size < 1 + ivLength + TAG_BITS / 8) {
+            throw IllegalArgumentException("Payload demasiado corto")
+        }
         val iv = blob.copyOfRange(1, 1 + ivLength)
         val encrypted = blob.copyOfRange(1 + ivLength, blob.size)
         val cipher = Cipher.getInstance(TRANSFORMATION)
@@ -61,5 +64,6 @@ class KeystoreCrypto(private val alias: String = DEFAULT_ALIAS) : Crypto {
         const val DEFAULT_ALIAS = "usipipo_configs_key"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val TAG_BITS = 128
+        const val IV_LENGTH_MAX = 16
     }
 }

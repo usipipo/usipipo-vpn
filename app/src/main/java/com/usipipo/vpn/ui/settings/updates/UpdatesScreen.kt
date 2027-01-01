@@ -66,7 +66,7 @@ fun UpdatesScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Cabecera(onBack)
@@ -144,7 +144,7 @@ private fun TarjetaComprobar(isChecking: Boolean, onCheckNow: () -> Unit) {
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(16.dp))
                     Text(stringResource(R.string.update_checking))
                 } else {
                     Text(stringResource(R.string.about_check_updates))
@@ -180,7 +180,7 @@ private fun TarjetaAutomatica(autoCheck: Boolean, onAutoCheckChange: (Boolean) -
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(16.dp))
                 // El toggle lo gestiona la fila entera (accesibilidad): el Switch es solo visual.
                 UsipipoSwitch(checked = autoCheck)
             }

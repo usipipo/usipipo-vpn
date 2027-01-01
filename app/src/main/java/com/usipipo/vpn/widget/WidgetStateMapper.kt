@@ -6,7 +6,6 @@ import com.usipipo.vpn.domain.TunnelState
 import com.usipipo.vpn.domain.isActive
 import com.usipipo.vpn.quickconnect.QuickConnectFailure
 import com.usipipo.vpn.quickconnect.QuickConnectState
-import com.usipipo.vpn.ui.components.flagEmoji
 
 object WidgetStateMapper {
 
@@ -114,7 +113,6 @@ object WidgetStateMapper {
     private fun countryLabel(config: SavedConfig?): String {
         val countryCode = config?.countryCode ?: return ""
         val countryName = config.countryName?.takeIf { it.isNotBlank() } ?: return ""
-        val flag = flagEmoji(countryCode)
-        return if (flag.isEmpty()) "" else "$flag $countryName"
+        return "$countryCode · $countryName"
     }
 }

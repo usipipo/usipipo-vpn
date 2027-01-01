@@ -36,9 +36,9 @@ internal fun ConnectionStats(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             StatTile(
                 icon = R.drawable.ic_shield_check,
                 label = stringResource(R.string.stat_protocol),
@@ -52,7 +52,7 @@ internal fun ConnectionStats(
                 modifier = Modifier.weight(1f),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             StatTile(
                 icon = R.drawable.ic_download,
                 label = stringResource(R.string.stat_download),

@@ -80,7 +80,7 @@ class TrafficBubbleViewModelTest {
         recolectar(viewModel)
         viewModel.setPosition(10f, 20f)
 
-        prefs.edit().putString("palette", "ambar").apply()
+        prefs.edit().putString("theme_mode", "dark").apply()
         viewModel.refreshPermission()
 
         assertEquals(10f, viewModel.uiState.value.bubbleX, 0.001f)

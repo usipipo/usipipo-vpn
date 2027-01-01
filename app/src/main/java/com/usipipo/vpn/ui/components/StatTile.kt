@@ -31,11 +31,11 @@ fun StatTile(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconTile(icon = icon, modifier = Modifier.size(36.dp))
-            Column(modifier = Modifier.padding(start = 10.dp)) {
+            IconTile(icon = icon, modifier = Modifier.size(40.dp))
+            Column(modifier = Modifier.padding(start = 16.dp)) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelMedium,

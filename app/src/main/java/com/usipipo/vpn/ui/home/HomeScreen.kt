@@ -59,10 +59,8 @@ import com.usipipo.vpn.domain.TunnelState
 import com.usipipo.vpn.domain.isActive
 import com.usipipo.vpn.ui.components.AppHeader
 import com.usipipo.vpn.ui.components.ConnectButton
-import com.usipipo.vpn.ui.components.GLOBE_EMOJI
 import com.usipipo.vpn.ui.components.IconTile
 import com.usipipo.vpn.ui.components.UsipipoCard
-import com.usipipo.vpn.ui.components.flagEmoji
 import com.usipipo.vpn.ui.details.StatsUiState
 import com.usipipo.vpn.ui.theme.AtmospherePhase
 import com.usipipo.vpn.ui.theme.LocalAtmosphere
@@ -123,7 +121,7 @@ fun HomeScreen(
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 AppHeader()
@@ -227,14 +225,14 @@ private fun ConnectSection(tunnel: TunnelState, enabled: Boolean, onClick: () ->
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ConnectButton(state = tunnel, enabled = enabled, onClick = onClick)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
         Text(
             text = statusLabel(tunnel),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground,
         )
         if (tunnel is TunnelState.Connected) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.tagline_connected),
                 style = MaterialTheme.typography.bodyMedium,
@@ -242,7 +240,7 @@ private fun ConnectSection(tunnel: TunnelState, enabled: Boolean, onClick: () ->
             )
         }
         if (tunnel is TunnelState.NoResponse) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(
                     R.string.hint_no_response,
@@ -281,13 +279,13 @@ private fun EmptyState(onImport: () -> Unit) {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(96.dp),
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.empty_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.empty_body),
             style = MaterialTheme.typography.bodyMedium,
@@ -320,9 +318,9 @@ private fun ProfileCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 16.dp),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = config.name,
                         style = MaterialTheme.typography.bodyLarge,
@@ -333,8 +331,9 @@ private fun ProfileCard(
                     val countryCode = config.countryCode
                     if (countryCode != null) {
                         Text(
-                            text = flagEmoji(countryCode),
-                            style = MaterialTheme.typography.bodyLarge,
+                            text = countryCode,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         config.countryName?.let { name ->
                             Text(
@@ -344,11 +343,6 @@ private fun ProfileCard(
                                 maxLines = 1,
                             )
                         }
-                    } else {
-                        Text(
-                            text = GLOBE_EMOJI,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
                     }
                 }
                 Text(

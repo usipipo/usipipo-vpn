@@ -16,6 +16,8 @@ Cada ADR registra una decisión ya tomada: qué se decidió, por qué, y qué se
 | [0010](0010-rutas-construyen-su-viewmodel.md) | Cada ruta construye su propio ViewModel | `UsipipoRoot.kt` es solo navegación; cada `Route` recibe el `AppContainer` y arma su `ViewModel`. La navegación de Ajustes vive en `SettingsNavigation.kt`. |
 | [0011](0011-invariantes-en-el-almacen-de-perfiles.md) | Los invariantes del perfil se garantizan en el almacén | Nombre no vacío, nombre único e índice igual a los archivos en disco. La validación vive en la frontera de persistencia, no en la pantalla. |
 
+| [0012](0012-identidad-fija-azul-noche-ambar.md) | Identidad fija de color «Azul Noche + Ámbar», sin paletas seleccionables | Paleta única y fija (`fixedTokens`); 0001 queda supersedido como historia. |
+
 ## Cómo escribir uno nuevo
 
 1. Numeración secuencial `NNNN-slug.md` en este directorio.

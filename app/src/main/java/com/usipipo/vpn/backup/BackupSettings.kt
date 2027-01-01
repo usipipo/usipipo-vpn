@@ -16,7 +16,6 @@ object BackupSettings {
     fun snapshot(settings: AppSettings): Map<String, Any> = mapOf(
         AppSettings.KEY_THEME_MODE to settings.themeMode,
         AppSettings.KEY_ANIMATIONS_ENABLED to settings.animationsEnabled,
-        AppSettings.KEY_PALETTE to settings.palette,
         AppSettings.KEY_BIOMETRIC_ENABLED to settings.biometricEnabled,
         AppSettings.KEY_EXCLUDED_APPS to settings.excludedApps,
         AppSettings.KEY_NOTIFICATIONS_ENABLED to settings.notificationsEnabled,
@@ -43,7 +42,6 @@ object BackupSettings {
             if (key in SECURITY_CONTROLS) return@forEach
             when (key) {
                 AppSettings.KEY_THEME_MODE -> asString(value)?.let { settings.themeMode = it }
-                AppSettings.KEY_PALETTE -> asString(value)?.let { settings.palette = it }
                 AppSettings.KEY_ANIMATIONS_ENABLED -> asBoolean(value)?.let { settings.animationsEnabled = it }
                 AppSettings.KEY_BUBBLE_ENABLED -> asBoolean(value)?.let { settings.bubbleEnabled = it }
                 AppSettings.KEY_BUBBLE_X -> asFloat(value)?.let { settings.bubbleX = it }

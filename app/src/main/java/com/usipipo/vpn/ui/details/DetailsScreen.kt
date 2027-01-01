@@ -82,7 +82,7 @@ fun DetailsScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(
@@ -113,7 +113,7 @@ fun DetailsScreen(
                 ) {
                     IconTile(R.drawable.ic_server)
                     Column(
-                        modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                        modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
                     ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Surface(
@@ -124,7 +124,7 @@ fun DetailsScreen(
                                 Text(
                                     text = stringResource(R.string.config_active),
                                     style = MaterialTheme.typography.labelSmall,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                                 )
                             }
                         }
@@ -160,7 +160,7 @@ fun DetailsScreen(
                         downHistory = stats.downHistory,
                         upHistory = stats.upHistory,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         StatTile(
                             icon = R.drawable.ic_download,
                             label = stringResource(R.string.stat_download),

@@ -135,7 +135,7 @@ fun AboutSection(
                             strokeWidth = 2.dp,
                             color = MaterialTheme.colorScheme.onPrimary,
                         )
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(16.dp))
                         Text(stringResource(R.string.update_checking))
                     } else {
                         Text(stringResource(R.string.about_check_updates))

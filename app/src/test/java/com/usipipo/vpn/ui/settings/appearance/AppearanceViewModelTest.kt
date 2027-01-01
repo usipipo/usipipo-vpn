@@ -2,7 +2,6 @@ package com.usipipo.vpn.ui.settings.appearance
 
 import com.usipipo.vpn.settings.AppSettings
 import com.usipipo.vpn.settings.FakeSharedPreferences
-import com.usipipo.vpn.settings.PaletteVariant
 import com.usipipo.vpn.settings.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -19,7 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Ajustes de apariencia: tema, animaciones y paleta, con su persistencia. */
+/** Ajustes de apariencia: tema, animaciones y color dinámico, con su persistencia. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppearanceViewModelTest {
 
@@ -37,13 +36,12 @@ class AppearanceViewModelTest {
     }
 
     @Test
-    fun `los valores por defecto son sistema, animaciones activas y azul noche`() = runTest {
+    fun `los valores por defecto son sistema y animaciones activas`() = runTest {
         val viewModel = AppearanceViewModel(settings)
     recolectar(viewModel)
 
         assertEquals(ThemeMode.System, viewModel.uiState.value.themeMode)
         assertTrue(viewModel.uiState.value.animationsEnabled)
-        assertEquals(PaletteVariant.AzulNoche, viewModel.uiState.value.palette)
     }
 
     @Test
@@ -69,17 +67,6 @@ class AppearanceViewModelTest {
     }
 
     @Test
-    fun `cambiar la paleta lo persiste`() = runTest {
-        val viewModel = AppearanceViewModel(settings)
-        recolectar(viewModel)
-
-        viewModel.setPalette(PaletteVariant.VerdeBosque)
-
-        assertEquals(PaletteVariant.VerdeBosque, viewModel.uiState.value.palette)
-        assertEquals("verde_bosque", prefs.getString("palette", null))
-    }
-
-    @Test
     fun `el color dinamico esta apagado por defecto`() = runTest {
         val viewModel = AppearanceViewModel(settings)
         recolectar(viewModel)
@@ -102,13 +89,11 @@ class AppearanceViewModelTest {
     fun `una clave desconocida cae al valor por defecto`() = runTest {
         prefs.edit()
             .putString("theme_mode", "sepia")
-            .putString("palette", "otro")
             .apply()
         val viewModel = AppearanceViewModel(settings)
         recolectar(viewModel)
 
         assertEquals(ThemeMode.System, viewModel.uiState.value.themeMode)
-        assertEquals(PaletteVariant.AzulNoche, viewModel.uiState.value.palette)
     }
 
     /**

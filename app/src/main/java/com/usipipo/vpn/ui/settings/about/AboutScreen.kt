@@ -67,7 +67,7 @@ fun AboutScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Cabecera(onBack)
@@ -75,7 +75,7 @@ fun AboutScreen(
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 AppLogo(size = 64.dp)
                 Text(
@@ -101,7 +101,7 @@ fun AboutScreen(
                 text = stringResource(R.string.about_created_by),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 4.dp),
+                modifier = Modifier.padding(start = 8.dp),
             )
             UsipipoCard(modifier = Modifier.fillMaxWidth()) {
                 SettingsRow(
@@ -130,7 +130,7 @@ fun AboutScreen(
                 text = stringResource(R.string.about_community),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 4.dp),
+                modifier = Modifier.padding(start = 8.dp),
             )
             UsipipoCard(modifier = Modifier.fillMaxWidth()) {
                 SettingsRow(
@@ -159,7 +159,7 @@ fun AboutScreen(
                 text = stringResource(R.string.about_legal),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 4.dp),
+                modifier = Modifier.padding(start = 8.dp),
             )
             LegalAccordion(
                 items = listOf(
@@ -215,7 +215,7 @@ private fun LegalAccordion(items: List<LegalItem>) {
                         .clickable {
                             abierto = if (expandido) null else item.title
                         }
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(

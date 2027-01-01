@@ -20,16 +20,16 @@ import androidx.compose.ui.unit.dp
 import com.usipipo.vpn.R
 import com.usipipo.vpn.ui.theme.UsipipoTheme
 
-private val BrandBlue = Color(0xFF004AAD)
+private val BrandNavy = Color(0xFF023047)
 
-/** El logo: la «u» blanca con guion bajo sobre el azul de marca. */
+/** El logo: la «u» blanca con guion bajo sobre el azul noche de marca. */
 @Composable
 fun AppLogo(size: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(size)
             .clip(RoundedCornerShape(size * 0.28f))
-            .background(BrandBlue),
+            .background(BrandNavy),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

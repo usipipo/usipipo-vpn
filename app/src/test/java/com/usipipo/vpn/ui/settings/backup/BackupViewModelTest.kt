@@ -96,15 +96,13 @@ class BackupViewModelTest {
 
         val zip = zipCon(listOf(perfil("p9", "Oficina", "CLAVE-B", "2.2.2.2:51820")))
         // Los ajustes en memoria se apartan de lo que trae la copia: si no se
-        // restauran, estas dos aserciones fallan.
+        // restauran, esta aserción falla.
         settings.themeMode = "dark"
-        settings.palette = "verde_bosque"
 
         viewModel.import("contrasena-segura", ByteArrayInputStream(zip))
 
         assertEquals(2, store.configs.value.size)
         assertEquals("light", settings.themeMode)
-        assertEquals("azul_noche", settings.palette)
         assertEquals(BackupMessage.Imported, viewModel.uiState.value.message)
         assertTrue(viewModel.uiState.value.conflicts.isEmpty())
     }

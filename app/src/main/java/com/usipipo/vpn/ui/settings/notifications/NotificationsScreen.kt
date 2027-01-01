@@ -64,7 +64,7 @@ fun NotificationsScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Cabecera(onBack)
@@ -179,7 +179,7 @@ private fun FilaInterruptor(
                 role = Role.Switch,
                 onValueChange = onCambio,
             )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -196,7 +196,7 @@ private fun FilaInterruptor(
                 )
             }
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(16.dp))
         // El toggle lo gestiona la fila entera (accesibilidad): el Switch es solo visual.
         UsipipoSwitch(checked = activo, enabled = habilitada)
     }

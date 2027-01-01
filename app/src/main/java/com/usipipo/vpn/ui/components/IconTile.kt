@@ -19,8 +19,8 @@ import androidx.compose.ui.unit.dp
 fun IconTile(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .size(44.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .size(48.dp)
+            .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center,
     ) {

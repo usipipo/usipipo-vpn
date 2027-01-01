@@ -26,7 +26,6 @@ class AppSettingsTest {
     fun `valores por defecto`() {
         assertEquals("system", settings.themeMode)
         assertTrue(settings.animationsEnabled)
-        assertEquals("azul_noche", settings.palette)
     }
 
     @Test
@@ -43,14 +42,6 @@ class AppSettingsTest {
 
         assertFalse(settings.animationsEnabled)
         assertFalse(prefs.getBoolean("animations_enabled", true))
-    }
-
-    @Test
-    fun `guardar y leer la paleta`() {
-        settings.palette = "verde_bosque"
-
-        assertEquals("verde_bosque", settings.palette)
-        assertEquals("verde_bosque", prefs.getString("palette", null))
     }
 
     @Test
@@ -78,9 +69,7 @@ class AppSettingsTest {
 
         settings.themeMode = "dark"
         settings.animationsEnabled = false
-        settings.palette = "verde_bosque"
-
-        assertEquals(listOf("theme_mode", "animations_enabled", "palette"), emitadas)
+        assertEquals(listOf("theme_mode", "animations_enabled"), emitadas)
     }
 
     @Test

@@ -140,7 +140,7 @@ fun StorageScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Cabecera(onBack)
@@ -158,7 +158,7 @@ fun StorageScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.padding(vertical = 4.dp))
+                    Spacer(modifier = Modifier.padding(vertical = 8.dp))
                     FilaTamano(
                         etiqueta = stringResource(R.string.storage_profiles),
                         valor = StorageFormat.readable(profilesBytes),
@@ -205,7 +205,7 @@ fun StorageScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_warning),
@@ -224,7 +224,7 @@ fun StorageScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.padding(vertical = 4.dp))
+                    Spacer(modifier = Modifier.padding(vertical = 8.dp))
                     OutlinedButton(onClick = { borrarTodo = true }, enabled = !busy) {
                         Text(stringResource(R.string.storage_wipe))
                     }
@@ -262,7 +262,7 @@ private fun FilaTamano(etiqueta: String, valor: String, destacada: Boolean = fal
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

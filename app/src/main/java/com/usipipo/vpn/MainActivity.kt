@@ -42,7 +42,6 @@ class MainActivity : FragmentActivity() {
             val mostrarSplash = remember { mutableStateOf(true) }
             UsipipoTheme(
                 darkTheme = dark,
-                palette = appearance.palette,
                 animationsEnabled = appearance.animationsEnabled,
                 dynamicColor = appearance.dynamicColor,
             ) {

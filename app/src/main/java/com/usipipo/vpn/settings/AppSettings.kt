@@ -65,8 +65,8 @@ class AppSettings(private val prefs: SharedPreferences) {
     /**
      * SharedPreferences guarda sus listeners con referencia DEBIL. Una lambda anonima
      * pasada directamente a `registerOnSharedPreferenceChangeListener` no la retiene
-     * nadie, el recolector la elimina y [changedKeys] deja de emitir: el tema y la paleta
-     * dejaban de aplicarse en vivo hasta reiniciar la app. Por eso vive en un campo.
+     * nadie, el recolector la elimina y [changedKeys] deja de emitir: el tema
+     * dejaba de aplicarse en vivo hasta reiniciar la app. Por eso vive en un campo.
      */
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key != null) {
@@ -85,10 +85,6 @@ class AppSettings(private val prefs: SharedPreferences) {
     var animationsEnabled: Boolean
         get() = theme.animationsEnabled
         set(value) { theme.animationsEnabled = value }
-
-    var palette: String
-        get() = theme.palette
-        set(value) { theme.palette = value }
 
     var dynamicColor: Boolean
         get() = theme.dynamicColor
@@ -172,7 +168,6 @@ class AppSettings(private val prefs: SharedPreferences) {
     companion object {
         const val KEY_THEME_MODE: String = "theme_mode"
         const val KEY_ANIMATIONS_ENABLED: String = "animations_enabled"
-        const val KEY_PALETTE: String = "palette"
         const val KEY_DYNAMIC_COLOR: String = "dynamic_color"
         const val KEY_BIOMETRIC_ENABLED: String = "biometric_enabled"
         const val KEY_EXCLUDED_APPS: String = "excluded_apps"

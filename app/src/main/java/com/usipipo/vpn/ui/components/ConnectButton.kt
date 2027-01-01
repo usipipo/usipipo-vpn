@@ -241,7 +241,7 @@ private fun Halo(color: Color, phase: AtmospherePhase, reduceMotion: Boolean, ru
 
     Box(
         modifier = Modifier
-            .size(188.dp)
+            .size(192.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -253,8 +253,8 @@ private fun Halo(color: Color, phase: AtmospherePhase, reduceMotion: Boolean, ru
 /** Ondas que salen del bot?n mientras el t?nel est? conectado. */
 private const val WAVE_COUNT = 3
 private const val WAVE_PERIOD_MS = 3000
-private val WAVE_START_RADIUS = 84.dp
-private val WAVE_END_RADIUS = 134.dp
+private val WAVE_START_RADIUS = 88.dp
+private val WAVE_END_RADIUS = 136.dp
 
 /** Avance (0 hasta 1, sin llegar a 1) de la onda [index] de [count], desfasadas por igual. */
 internal fun waveFraction(progress: Float, index: Int, count: Int): Float =

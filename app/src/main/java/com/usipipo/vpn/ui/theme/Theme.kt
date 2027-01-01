@@ -20,31 +20,104 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import com.usipipo.vpn.R
-import com.usipipo.vpn.settings.PaletteTokens
-import com.usipipo.vpn.settings.PaletteVariant
-import com.usipipo.vpn.settings.tokens
 
-// Paleta de azules pastel (ver docs/plans/2026-10-09-usipipo-vpn-android-design.md, sección 5).
-private val Navy = Color(0xFF0B2545)
+// Paleta fija de «Azul Noche + Ámbar»: la selección de paletas se eliminó, los valores
+// viven aquí como constante y no se eligen en runtime.
+private val Navy = Color(0xFF023047)
 
-// Los esquemas base fijan los colores "on" de la app. La paleta activa sobrescribe
-// los tokens que define; el resto se hereda de aquí, para que no queden huecos.
+/** Tokens fijos de la app (la selección de paletas quedó eliminada). */
+@Immutable
+data class FixedTokens(
+    // Esquema Material 3
+    val primary: Int,
+    val onPrimary: Int,
+    val primaryContainer: Int,
+    val background: Int,
+    val surface: Int,
+    val surfaceVariant: Int,
+    val outline: Int,
+    val secondary: Int,
+    val error: Int,
+    // Estado del túnel (botones y badges)
+    val statusIdle: Int,
+    val statusConnected: Int,
+    val statusError: Int,
+    // Ping por latencia
+    val pingGood: Int,
+    val pingWarn: Int,
+    val pingBad: Int,
+    val pingUnknown: Int,
+    // Barra inferior
+    val bottomBarContainer: Int,
+    val bottomBarActive: Int,
+    val bottomBarInactive: Int,
+    val bottomBarActiveLabel: Int,
+    val bottomBarInactiveLabel: Int,
+    // Degradados de atmósfera por fase (calm / drifting / flowing / alert)
+    val calmTop: Int,
+    val calmBottom: Int,
+    val driftingTop: Int,
+    val driftingBottom: Int,
+    val flowingTop: Int,
+    val flowingBottom: Int,
+    val alertTop: Int,
+    val alertBottom: Int,
+)
+
+// Los literales ARGB con el canal alfa a 1 no caben en un Int (Kotlin los infiere como
+// Long), así que se convierten explícitamente: Compose espera colores Int.
+private val FixedTokensLight = FixedTokens(
+    primary = 0xFFFFB703.toInt(), onPrimary = 0xFF023047.toInt(), primaryContainer = 0xFFFFF3C6.toInt(),
+    background = 0xFFF7FBFE.toInt(), surface = 0xFFFFFFFF.toInt(), surfaceVariant = 0xFFE3F0F7.toInt(),
+    outline = 0xFFBFDCEA.toInt(), secondary = 0xFF2A5B74.toInt(), error = 0xFFF4A3A3.toInt(),
+    statusIdle = 0xFFFFB703.toInt(), statusConnected = 0xFF4EC98A.toInt(), statusError = 0xFFF4A3A3.toInt(),
+    pingGood = 0xFF1B7F4B.toInt(), pingWarn = 0xFF8A5A00.toInt(), pingBad = 0xFFB3261E.toInt(),
+    pingUnknown = 0xFF2A5B74.toInt(),
+    bottomBarContainer = 0xFFE3F0F7.toInt(), bottomBarActive = 0xFF7A5500.toInt(),
+    bottomBarInactive = 0xFF4E6A7A.toInt(), bottomBarActiveLabel = 0xFF7A5500.toInt(),
+    bottomBarInactiveLabel = 0xFF4E6A7A.toInt(),
+    calmTop = 0xFFF2F9FD.toInt(), calmBottom = 0xFFD8EBF4.toInt(),
+    driftingTop = 0xFFE7F3FA.toInt(), driftingBottom = 0xFFC5E0EE.toInt(),
+    flowingTop = 0xFFDFF1F8.toInt(), flowingBottom = 0xFFB6DCEE.toInt(),
+    alertTop = 0xFFFDF6F2.toInt(), alertBottom = 0xFFFAE2D3.toInt(),
+)
+
+private val FixedTokensDark = FixedTokens(
+    primary = 0xFFFFB703.toInt(), onPrimary = 0xFF023047.toInt(), primaryContainer = 0xFF4A3A0A.toInt(),
+    background = 0xFF023047.toInt(), surface = 0xFF0D3B52.toInt(), surfaceVariant = 0xFF12405A.toInt(),
+    outline = 0xFF1E4A63.toInt(), secondary = 0xFF3AA7C4.toInt(), error = 0xFFF4A3A3.toInt(),
+    statusIdle = 0xFFFFB703.toInt(), statusConnected = 0xFF43C98B.toInt(), statusError = 0xFFF4A3A3.toInt(),
+    pingGood = 0xFF5BD98A.toInt(), pingWarn = 0xFFF5C451.toInt(), pingBad = 0xFFF87171.toInt(),
+    pingUnknown = 0xFFA8CFE6.toInt(),
+    bottomBarContainer = 0xFF021E2C.toInt(), bottomBarActive = 0xFFFFB703.toInt(),
+    bottomBarInactive = 0xFF7CA0B8.toInt(), bottomBarActiveLabel = 0xFFFFB703.toInt(),
+    bottomBarInactiveLabel = 0xFF7CA0B8.toInt(),
+    calmTop = 0xFF023047.toInt(), calmBottom = 0xFF06415B.toInt(),
+    driftingTop = 0xFF02303E.toInt(), driftingBottom = 0xFF0A4A63.toInt(),
+    flowingTop = 0xFF02364A.toInt(), flowingBottom = 0xFF0C5A73.toInt(),
+    alertTop = 0xFF2E2318.toInt(), alertBottom = 0xFF3E3220.toInt(),
+)
+
+/** Tokens fijos de la app, en modo claro u oscuro. */
+fun fixedTokens(isDark: Boolean): FixedTokens = if (isDark) FixedTokensDark else FixedTokensLight
+
+// Los esquemas base fijan los colores "on" de la app.
 private val LightColors = lightColorScheme(
-    primary = Color(0xFFA8CCFF),
+    primary = Color(0xFFFFB703),
     onPrimary = Navy,
-    primaryContainer = Color(0xFFD6E6FB),
+    primaryContainer = Color(0xFFFFF3C6),
     onPrimaryContainer = Navy,
-    secondaryContainer = Color(0xFFD6E6FB),
+    secondaryContainer = Color(0xFFFFF3C6),
     onSecondaryContainer = Navy,
-    secondary = Color(0xFF4A6283),
+    secondary = Color(0xFF2A5B74),
     onSecondary = Color.White,
-    background = Color(0xFFF3F8FF),
+    background = Color(0xFFF7FBFE),
     onBackground = Navy,
     surface = Color.White,
     onSurface = Navy,
-    surfaceVariant = Color(0xFFE8F1FD),
-    onSurfaceVariant = Color(0xFF4A6283),
-    outline = Color(0xFFD6E6FB),
+    surfaceVariant = Color(0xFFE3F0F7),
+    onSurfaceVariant = Color(0xFF2A5B74),
+    outline = Color(0xFFBFDCEA),
     error = Color(0xFFF4A3A3),
     onError = Navy,
 )
@@ -52,25 +125,22 @@ private val LightColors = lightColorScheme(
 private val DarkColors = darkColorScheme(
     primary = Color(AtmospherePalette.DARK_PRIMARY),
     onPrimary = Color(AtmospherePalette.DARK_ON_PRIMARY),
-    primaryContainer = Color(0xFF14386B),
-    onPrimaryContainer = Color(0xFFE6F0FF),
-    secondaryContainer = Color(0xFF14386B),
-    onSecondaryContainer = Color(0xFFE6F0FF),
+    primaryContainer = Color(0xFF4A3A0A),
+    onPrimaryContainer = Color(0xFFFFF3C6),
+    secondaryContainer = Color(0xFF4A3A0A),
+    onSecondaryContainer = Color(0xFFFFF3C6),
     secondary = Color(AtmospherePalette.DARK_SECONDARY),
     onSecondary = Color(AtmospherePalette.DARK_ON_SECONDARY),
     background = Color(AtmospherePalette.DARK_BACKGROUND),
-    onBackground = Color(0xFFE6F0FF),
+    onBackground = Color(0xFFE2F1FB),
     surface = Color(AtmospherePalette.DARK_SURFACE),
-    onSurface = Color(0xFFE6F0FF),
+    onSurface = Color(0xFFE2F1FB),
     surfaceVariant = Color(AtmospherePalette.DARK_SURFACE_VARIANT),
-    onSurfaceVariant = Color(0xFFB7C9E2),
-    outline = Color(0xFF244A7C),
+    onSurfaceVariant = Color(0xFFA8CFE6),
+    outline = Color(0xFF1E4A63),
     error = Color(0xFFF4A3A3),
     onError = Navy,
 )
-
-/** Tokens por defecto: Azul noche en modo claro. */
-private val DefaultTokens: PaletteTokens = PaletteVariant.AzulNoche.tokens(isDark = false)
 
 /** Colores del botón según el estado del túnel. Siempre van acompañados de texto. */
 @Immutable
@@ -111,13 +181,13 @@ data class BottomBarColors(
     val inactive: Color,
 )
 
-val LocalPingColors = staticCompositionLocalOf { pingColors(DefaultTokens) }
+val LocalPingColors = staticCompositionLocalOf { pingColors(fixedTokens(false)) }
 
-val LocalStatusColors = staticCompositionLocalOf { statusColors(DefaultTokens) }
+val LocalStatusColors = staticCompositionLocalOf { statusColors(fixedTokens(false)) }
 
-val LocalAtmosphere = staticCompositionLocalOf { atmosphereColors(DefaultTokens) }
+val LocalAtmosphere = staticCompositionLocalOf { atmosphereColors(fixedTokens(false)) }
 
-val LocalBottomBarColors = staticCompositionLocalOf { bottomBarColors(DefaultTokens) }
+val LocalBottomBarColors = staticCompositionLocalOf { bottomBarColors(fixedTokens(false)) }
 
 /** Si la app se pinta en modo oscuro: sigue al tema elegido, no al del sistema. */
 val LocalIsDarkTheme = staticCompositionLocalOf { false }
@@ -143,42 +213,39 @@ private val UsipipoTypography = Typography().run {
     )
 }
 
-/** Colores del botón según el estado del túnel, con los tokens de la paleta. */
-private fun statusColors(tokens: PaletteTokens): StatusColors = StatusColors(
+/** Colores del botón según el estado del túnel. */
+private fun statusColors(tokens: FixedTokens): StatusColors = StatusColors(
     idle = Color(tokens.statusIdle),
     connected = Color(tokens.statusConnected),
     error = Color(tokens.statusError),
 )
 
-/** Colores del badge de ping, con los tokens de la paleta. */
-private fun pingColors(tokens: PaletteTokens): PingColors = PingColors(
+/** Colores del badge de ping. */
+private fun pingColors(tokens: FixedTokens): PingColors = PingColors(
     good = Color(tokens.pingGood),
     warn = Color(tokens.pingWarn),
     bad = Color(tokens.pingBad),
     unknown = Color(tokens.pingUnknown),
 )
 
-/** Colores de la barra inferior, con los tokens de la paleta. */
-private fun bottomBarColors(tokens: PaletteTokens): BottomBarColors = BottomBarColors(
+/** Colores de la barra inferior. */
+private fun bottomBarColors(tokens: FixedTokens): BottomBarColors = BottomBarColors(
     container = Color(tokens.bottomBarContainer),
     active = Color(tokens.bottomBarActive),
     activeLabel = Color(tokens.bottomBarActiveLabel),
     inactive = Color(tokens.bottomBarInactive),
 )
 
-/** Colores de la atmósfera, con los tokens de la paleta. */
-private fun atmosphereColors(tokens: PaletteTokens): AtmosphereColors = AtmosphereColors(
+/** Colores de la atmósfera. */
+private fun atmosphereColors(tokens: FixedTokens): AtmosphereColors = AtmosphereColors(
     calm = Atmosphere(Color(tokens.calmTop), Color(tokens.calmBottom)),
     drifting = Atmosphere(Color(tokens.driftingTop), Color(tokens.driftingBottom)),
     flowing = Atmosphere(Color(tokens.flowingTop), Color(tokens.flowingBottom)),
     alert = Atmosphere(Color(tokens.alertTop), Color(tokens.alertBottom)),
 )
 
-/**
- * Esquema de color de la paleta activa: los tokens que la paleta define se sobrescriben
- * y el resto se hereda del esquema del modo, para que nunca queden huecos de color.
- */
-private fun colorScheme(tokens: PaletteTokens, darkTheme: Boolean): ColorScheme {
+/** Esquema de color con los tokens fijos de la app. */
+private fun colorScheme(tokens: FixedTokens, darkTheme: Boolean): ColorScheme {
     val base = if (darkTheme) DarkColors else LightColors
     return base.copy(
         primary = Color(tokens.primary),
@@ -188,7 +255,7 @@ private fun colorScheme(tokens: PaletteTokens, darkTheme: Boolean): ColorScheme 
         surface = Color(tokens.surface),
         surfaceVariant = Color(tokens.surfaceVariant),
         // Sin estos tokens, AlertDialog, Switch y los menus usan los tonos morados/grises
-        // por defecto de Material, que no son de la paleta.
+        // por defecto de Material, que no son de la app.
         surfaceContainerLowest = Color(tokens.surface),
         surfaceContainerLow = Color(tokens.surface),
         surfaceContainer = Color(tokens.surfaceVariant),
@@ -227,20 +294,19 @@ private fun dynamicBottomBar(scheme: ColorScheme, brand: BottomBarColors): Botto
 @Composable
 fun UsipipoTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    palette: PaletteVariant = PaletteVariant.AzulNoche,
     animationsEnabled: Boolean = true,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val tokens = palette.tokens(isDark = darkTheme)
+    val tokens = fixedTokens(darkTheme)
     val dynamicScheme = dynamicSchemeOrNull(dynamicColor, darkTheme)
     val scheme = dynamicScheme ?: colorScheme(tokens, darkTheme)
     val bar = bottomBarColors(tokens).let { brand ->
         if (dynamicScheme != null) dynamicBottomBar(dynamicScheme, brand) else brand
     }
-    // Los colores de estado del túnel y el degradado de atmósfera se quedan de la paleta
-    // aun con color dinámico: comunican estado (conectado, error) y no deben cambiar con
-    // el fondo de pantalla.
+    // Los colores de estado del túnel y el degradado de atmósfera se quedan de los tokens
+    // fijos aun con color dinámico: comunican estado (conectado, error) y no deben cambiar
+    // con el fondo de pantalla.
     CompositionLocalProvider(
         LocalStatusColors provides statusColors(tokens),
         LocalAtmosphere provides atmosphereColors(tokens),

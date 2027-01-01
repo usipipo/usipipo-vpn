@@ -25,27 +25,33 @@ class AccountViewModel(
     private val configStore: ConfigStore,
 ) : ViewModel(), AccountUiController {
 
-    private val _ui = MutableStateFlow(AccountUiState())
+    private val _ui = MutableStateFlow(AccountUiState(session = sessionFromSettings()))
     override val ui: StateFlow<AccountUiState> = _ui.asStateFlow()
 
     /** Sesion actual reconstruida de los ajustes (persiste entre reinicios de la app). */
-    val session: AuthSession?
-        get() {
-            val token = appSettings.authToken
-            return if (token.isNotBlank()) {
-                AuthSession(
-                    email = appSettings.authEmail,
-                    token = token,
-                    plan = appSettings.authPlan,
-                    isPremium = appSettings.authPlan == "paid",
-                )
-            } else {
-                null
-            }
+    private fun sessionFromSettings(): AuthSession? {
+        val token = appSettings.authToken
+        return if (token.isNotBlank()) {
+            AuthSession(
+                email = appSettings.authEmail,
+                token = token,
+                plan = appSettings.authPlan,
+                isPremium = appSettings.authPlan == "paid",
+            )
+        } else {
+            null
         }
+    }
 
-    /** Inicia sesion: valida credenciales, guarda JWT/email/plan y emite la sesion. */
-    override fun login(email: String, password: String) = viewModelScope.launch {
+    /**
+     * Camino de login compartido por [login] y por la auto-login de [register]: guarda el
+     * JWT, activa la suscripcion (plan free, Phase 0) y emite la sesion.
+     *
+     * @param autoRegister si la llamada vino de un registro, el error de login tras un
+     *            registro exitoso muestra el mensaje de "Cuenta creada" en lugar del error
+     *            crudo del repositorio.
+     */
+    private suspend fun performLogin(email: String, password: String, autoRegister: Boolean) {
         _ui.value = _ui.value.copy(isLoading = true, error = null)
         repository.login(email, password).fold(
             onSuccess = { token ->
@@ -64,26 +70,22 @@ class AccountViewModel(
             onFailure = { e ->
                 _ui.value = _ui.value.copy(
                     isLoading = false,
-                    error = errorMessage(e),
+                    error = if (autoRegister) "Cuenta creada. Inicia sesión para obtener tu .conf." else errorMessage(e),
                 )
             },
         )
     }
 
-    /** Registra una cuenta nueva. Exito: 201/200. Activa suscripcion (gratis, Phase 0) y avisa para iniciar sesion. */
+    /** Inicia sesion: valida credenciales, guarda JWT/email/plan y emite la sesion. */
+    override fun login(email: String, password: String) = viewModelScope.launch {
+        performLogin(email, password, autoRegister = false)
+    }
+
+    /** Registra una cuenta nueva, luego inicia sesion automaticamente (spec: login implícito). */
     override fun register(email: String, password: String) = viewModelScope.launch {
         _ui.value = _ui.value.copy(isLoading = true, error = null)
         repository.register(email, password).fold(
-            onSuccess = {
-                repository.activateSubscription(email).fold(
-                    onSuccess = { /* suscripcion activada (plan free en Phase 0) */ },
-                    onFailure = { /* no bloquea el registro */ },
-                )
-                _ui.value = _ui.value.copy(
-                    isLoading = false,
-                    error = "Cuenta creada. Inicia sesion para obtener tu .conf.",
-                )
-            },
+            onSuccess = { performLogin(email, password, autoRegister = true) },
             onFailure = { e ->
                 _ui.value = _ui.value.copy(
                     isLoading = false,

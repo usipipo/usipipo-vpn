@@ -173,6 +173,83 @@ class AccountViewModelTest {
     }
 
     @Test
+    fun `sesion persistida al construir ui`() = runBlocking {
+        Dispatchers.setMain(Dispatchers.Default)
+        try {
+            val prefs = FakeSharedPreferences()
+            prefs.edit().putString("auth_token", "tok-guardado").apply()
+            prefs.edit().putString("auth_email", "guardado@usipipo.com").apply()
+            prefs.edit().putString("auth_plan", "paid").apply()
+            val settings = AppSettings(prefs)
+            val vm = AccountViewModel(
+                UsipipoApiRepository(mockClient()),
+                settings,
+                FakeConfigStore(),
+            )
+            val session = vm.ui.value.session
+            assertEquals("guardado@usipipo.com", session?.email)
+            assertEquals("tok-guardado", session?.token)
+            assertEquals("paid", session?.plan)
+            assertTrue(session?.isPremium == true)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `register exitoso dispara login implicito y emite sesion`() = runBlocking {
+        Dispatchers.setMain(Dispatchers.Default)
+        try {
+            val prefs = FakeSharedPreferences()
+            val settings = AppSettings(prefs)
+            val vm = AccountViewModel(
+                UsipipoApiRepository(mockClient(
+                    status = HttpStatusCode.OK,
+                    body = """{"access_token":"tok-reg","token_type":"bearer"}""",
+                )),
+                settings,
+                FakeConfigStore(),
+            )
+            val job = vm.register("nuevo@usipipo.com", "pass123")
+            job.join()
+            val ui = vm.ui.value
+            assertFalse(ui.isLoading)
+            assertEquals("nuevo@usipipo.com", ui.session?.email)
+            assertEquals("tok-reg", ui.session?.token)
+            assertEquals("tok-reg", settings.authToken)
+            assertEquals("nuevo@usipipo.com", settings.authEmail)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `register con email duplicado emite error y no inicia sesion`() = runBlocking {
+        Dispatchers.setMain(Dispatchers.Default)
+        try {
+            val prefs = FakeSharedPreferences()
+            val settings = AppSettings(prefs)
+            val vm = AccountViewModel(
+                UsipipoApiRepository(mockClient(
+                    status = HttpStatusCode.Conflict,
+                    body = """{"detail":"Email ya registrado"}""",
+                )),
+                settings,
+                FakeConfigStore(),
+            )
+            val job = vm.register("dup@usipipo.com", "pass123")
+            job.join()
+            val ui = vm.ui.value
+            assertFalse(ui.isLoading)
+            assertNull(ui.session)
+            assertTrue(ui.error != null && ui.error.isNotEmpty())
+            assertEquals("", settings.authToken)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun `fetchVpnConfig sin token emite error`() = runBlocking {
         Dispatchers.setMain(Dispatchers.Default)
         try {

@@ -1,4 +1,6 @@
-# Motor de paletas por tokens explícitos
+# Motor de paletas por tokens explícitos — supersedido por ADR 0012
+
+> **Supersedido por ADR 0012** (2027-01-01): la identidad ahora es una única paleta fija, sin paletas seleccionables. Este ADR queda como historia del motor que sigue vigente; no es la referencia para la identidad de color.
 
 Cada paleta es una entrada de `PaletteVariant` con dos tablas privadas de 29 tokens ARGB (claro y oscuro). No hay color semilla del que derivar el resto: el contraste de cada par relevante se garaniza a mano y lo verifica `PaletteTokensContrastTest`.
 

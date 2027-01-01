@@ -97,7 +97,7 @@ fun BackupScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Cabecera(onBack)
@@ -121,7 +121,7 @@ fun BackupScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.padding(vertical = 4.dp))
+                    Spacer(Modifier.padding(vertical = 8.dp))
                     ExportarTodo(busy, onExportAll)
                 }
             }
@@ -216,7 +216,7 @@ private fun FilaPerfil(profile: SavedConfig, enabled: Boolean, onExport: () -> U
             // Es una acción, no un interruptor: toggleable anunciaría «casilla sin
             // marcar» a TalkBack y dispararía también al desmarcar.
             .clickable(enabled = enabled, onClick = onExport)
-            .padding(vertical = 12.dp),
+            .padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

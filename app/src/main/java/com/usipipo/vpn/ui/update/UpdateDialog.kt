@@ -73,7 +73,7 @@ fun UpdateDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 UpdateBody(info, phase)
             }
         },

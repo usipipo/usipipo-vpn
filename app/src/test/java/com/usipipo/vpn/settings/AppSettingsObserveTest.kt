@@ -50,7 +50,6 @@ class AppSettingsObserveTest {
             settings.observe { settings.biometricEnabled }.collect { valores.add(it) }
         }
 
-        settings.palette = "verde_bosque"
         settings.animationsEnabled = false
 
         assertEquals(listOf(false), valores)

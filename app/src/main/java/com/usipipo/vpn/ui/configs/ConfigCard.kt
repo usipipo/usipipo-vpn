@@ -69,7 +69,7 @@ internal fun ConfigCard(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(24.dp))
                     .background(MaterialTheme.colorScheme.error),
                 contentAlignment = Alignment.CenterEnd,
             ) {
@@ -108,7 +108,7 @@ internal fun ConfigCard(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(horizontal = 12.dp),
+                        .padding(horizontal = 16.dp),
                 ) {
                     Text(
                         text = config.name,
@@ -131,7 +131,7 @@ internal fun ConfigCard(
                         Text(
                             text = stringResource(R.string.config_active),
                             style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                         )
                     }
                 }

@@ -122,7 +122,6 @@ class BackupWriterReaderTest {
 
         assertEquals(1, contenido.profiles.size)
         // La foto viaja con sus tipos y vuelve a aplicarse.
-        assertEquals("azul_noche", contenido.settings["palette"])
         assertEquals(true, contenido.settings["notifications_enabled"])
     }
 

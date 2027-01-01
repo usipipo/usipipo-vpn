@@ -17,10 +17,10 @@ import com.usipipo.vpn.R
 fun AppHeader(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppLogo(size = 36.dp)
+        AppLogo(size = 40.dp)
         Text(
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.titleLarge,

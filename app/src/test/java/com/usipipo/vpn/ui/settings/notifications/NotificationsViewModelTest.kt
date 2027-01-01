@@ -99,7 +99,7 @@ class NotificationsViewModelTest {
         recolectar(viewModel)
         viewModel.setTrafficEnabled(false)
 
-        prefs.edit().putString("palette", "ambar").apply()
+        prefs.edit().putString("theme_mode", "dark").apply()
         viewModel.refreshPermission()
 
         assertFalse(viewModel.uiState.value.trafficEnabled)

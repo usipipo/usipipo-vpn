@@ -64,7 +64,7 @@ fun AccountScreen(controller: AccountUiController, onDone: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = 24.dp, vertical = 8.dp),
     ) {
         AppHeader()
 
@@ -132,7 +132,7 @@ fun AccountScreen(controller: AccountUiController, onDone: () -> Unit) {
                 text = if (session.isPremium) stringResource(R.string.label_plan_premium) else stringResource(R.string.label_plan_free),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = 8.dp),
             )
 
             Button(

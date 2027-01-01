@@ -111,7 +111,7 @@ class WidgetStateMapperTest {
     }
 
     @Test
-    fun `config de Alemania genera etiqueta de pais con bandera`() {
+    fun `config de Alemania genera etiqueta de pais con codigo ISO`() {
         val p = WidgetStateMapper.map(
             QuickConnectState(
                 selectedConfig = SavedConfig(
@@ -123,7 +123,7 @@ class WidgetStateMapperTest {
             ),
         )
 
-        assertEquals("\uD83C\uDDE9\uD83C\uDDEA Germany", p.countryLabel)
+        assertEquals("DE · Germany", p.countryLabel)
     }
 
     @Test

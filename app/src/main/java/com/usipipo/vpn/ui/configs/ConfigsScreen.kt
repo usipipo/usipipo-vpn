@@ -69,7 +69,7 @@ fun ConfigsScreen(vm: HomeViewModel, onImport: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             AppHeader()
@@ -93,7 +93,7 @@ fun ConfigsScreen(vm: HomeViewModel, onImport: () -> Unit) {
 
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (visible.isEmpty()) {
                     item { EmptyList(tab) }
@@ -148,9 +148,9 @@ private fun TabPills(selected: ConfigsTab, onSelect: (ConfigsTab) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(scheme.surfaceVariant)
-            .padding(4.dp),
+            .padding(8.dp),
     ) {
         ConfigsTab.entries.forEach { item ->
             val isSelected = item == selected
@@ -158,7 +158,7 @@ private fun TabPills(selected: ConfigsTab, onSelect: (ConfigsTab) -> Unit) {
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 44.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(if (isSelected) scheme.primary else Color.Transparent)
                     .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(item) }),
                 contentAlignment = Alignment.Center,
@@ -188,7 +188,7 @@ private fun EmptyList(tab: ConfigsTab) {
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(if (tab == ConfigsTab.Favorites) R.string.favorites_empty_body else R.string.empty_body),
             style = MaterialTheme.typography.bodyMedium,

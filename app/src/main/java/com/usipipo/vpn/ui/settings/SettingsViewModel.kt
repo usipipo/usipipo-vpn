@@ -3,7 +3,6 @@ package com.usipipo.vpn.ui.settings
 import com.usipipo.vpn.data.AdBlockPreset
 import com.usipipo.vpn.data.RoutesConfig
 import com.usipipo.vpn.settings.AppSettings
-import com.usipipo.vpn.settings.PaletteVariant
 import com.usipipo.vpn.settings.ThemeMode
 import com.usipipo.vpn.ui.settings.storage.StorageFormat
 
@@ -23,7 +22,7 @@ class SettingsViewModel(
      * sección implemente su propia pantalla.
      */
     fun summary(route: SettingsRoute): String = when (route) {
-        SettingsRoute.Appearance -> "Tema: ${themeLabel()} · ${animationsLabel()} · ${paletteLabel()}"
+        SettingsRoute.Appearance -> "Tema: ${themeLabel()} · ${animationsLabel()}"
         SettingsRoute.Security -> "Desactivado"
         SettingsRoute.HomeScreen -> "—"
         SettingsRoute.TrafficBubble -> if (appSettings.bubbleEnabled) "Activada" else "Desactivada"
@@ -61,8 +60,6 @@ class SettingsViewModel(
 
     private fun animationsLabel(): String = if (appSettings.animationsEnabled) "Activado" else "Desactivado"
 
-    private fun paletteLabel(): String = PaletteVariant.fromKey(appSettings.palette).label()
-
     /** Etiqueta en español de cada modo; es material de presentación, vive fuera del dominio. */
     private fun ThemeMode.label(): String = when (this) {
         ThemeMode.System -> "Sistema"
@@ -70,15 +67,4 @@ class SettingsViewModel(
         ThemeMode.Dark -> "Oscuro"
     }
 
-    /** Etiqueta en español de cada paleta. */
-    private fun PaletteVariant.label(): String = when (this) {
-        PaletteVariant.AzulNoche -> "Azul Noche"
-        PaletteVariant.VerdeBosque -> "Verde Bosque"
-        PaletteVariant.Ambar -> "Ámbar"
-        PaletteVariant.Aqua -> "Aqua"
-        PaletteVariant.VerdeSalvia -> "Verde Salvia"
-        PaletteVariant.Elegancia -> "Elegancia"
-        PaletteVariant.NeonNocturno -> "Neón Nocturno"
-        PaletteVariant.LavaFundida -> "Lava Fundida"
-    }
 }

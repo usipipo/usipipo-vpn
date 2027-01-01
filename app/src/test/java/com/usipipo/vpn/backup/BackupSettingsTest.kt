@@ -16,14 +16,12 @@ class BackupSettingsTest {
     @Test
     fun `la foto lleva los valores actuales de los ajustes`() {
         settings.themeMode = "dark"
-        settings.palette = "ambar"
         settings.notificationsEnabled = false
         settings.excludedApps = "com.app.excluida"
 
         val foto = BackupSettings.snapshot(settings)
 
         assertEquals("dark", foto["theme_mode"])
-        assertEquals("ambar", foto["palette"])
         assertEquals(false, foto["notifications_enabled"])
         assertEquals("com.app.excluida", foto["excluded_apps"])
     }
@@ -109,7 +107,6 @@ class BackupSettingsTest {
     private val fotoRemota = mapOf<String, Any>(
         "theme_mode" to "light",
         "animations_enabled" to false,
-        "palette" to "verde_bosque",
         "notifications_enabled" to false,
         "notification_traffic" to true,
         "notification_updates" to true,

@@ -31,11 +31,10 @@ import com.usipipo.vpn.diagnostics.AppLog
 import com.usipipo.vpn.domain.TunnelState
 import com.usipipo.vpn.domain.activeConfigId
 import com.usipipo.vpn.domain.isActive
-import com.usipipo.vpn.settings.PaletteVariant
 import com.usipipo.vpn.settings.ThemeMode
 import com.usipipo.vpn.settings.darkTheme
-import com.usipipo.vpn.settings.tokens
 import com.usipipo.vpn.ui.settings.bubble.TrafficBubbleText
+import com.usipipo.vpn.ui.theme.fixedTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -305,11 +304,10 @@ class TunnelForegroundService : Service() {
      * de Android corriente: el servicio no puede alojar Compose.
      */
     private fun buildBubbleView(): View {
-        val palette = PaletteVariant.fromKey(container.appSettings.palette)
-            .tokens(isDark = isDarkTheme())
+        val tokens = fixedTokens(isDark = isDarkTheme())
         // Sobre la superficie de la paleta, el texto legible se decide por luminancia:
         // los tokens no traen color de texto para la burbuja.
-        val textColor = if (ColorUtils.calculateLuminance(palette.surface) > 0.5) {
+        val textColor = if (ColorUtils.calculateLuminance(tokens.surface) > 0.5) {
             android.graphics.Color.BLACK
         } else {
             android.graphics.Color.WHITE
@@ -328,8 +326,8 @@ class TunnelForegroundService : Service() {
             setPadding(pad, pad, pad, pad)
             background = GradientDrawable().apply {
                 cornerRadius = 16 * density
-                setColor(palette.surface)
-                setStroke((density * 1f).roundToInt(), palette.outline)
+                setColor(tokens.surface)
+                setStroke((density * 1f).roundToInt(), tokens.outline)
             }
             addView(bubbleSpeed)
             addView(bubbleTime)

@@ -79,7 +79,7 @@ fun ImportScreen(vm: ImportViewModel, onDone: () -> Unit, onOpenAccount: () -> U
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             AppHeader()
@@ -181,7 +181,7 @@ private fun ImportOptionCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 16.dp),
             ) {
                 Text(
                     text = stringResource(title),

@@ -2,7 +2,6 @@ package com.usipipo.vpn.ui.settings.appearance
 
 import android.content.res.Configuration
 import android.os.Build
-import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -11,7 +10,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,19 +53,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.usipipo.vpn.R
-import com.usipipo.vpn.settings.PaletteVariant
 import com.usipipo.vpn.settings.ThemeMode
 import com.usipipo.vpn.settings.darkTheme
-import com.usipipo.vpn.settings.tokens
 import com.usipipo.vpn.ui.components.UsipipoCard
 import com.usipipo.vpn.ui.components.UsipipoSwitch
-import com.usipipo.vpn.ui.theme.LocalIsDarkTheme
 import com.usipipo.vpn.ui.theme.MotionTokens
 import com.usipipo.vpn.ui.theme.UsipipoTheme
+import com.usipipo.vpn.ui.theme.fixedTokens
 import com.usipipo.vpn.ui.theme.rememberReduceMotion
 
 /**
- * Subpantalla de Ajustes: modo de tema, animaciones y paleta de color.
+ * Subpantalla de Ajustes: modo de tema, animaciones y color dinámico.
  *
  * Recibe valores planos en lugar de un ViewModel para poder previsualizarla sin
  * depender del ciclo de vida. Cada cambio se avisa con su callback.
@@ -76,11 +72,9 @@ import com.usipipo.vpn.ui.theme.rememberReduceMotion
 fun AppearanceScreen(
     themeMode: ThemeMode,
     animationsEnabled: Boolean,
-    palette: PaletteVariant,
     dynamicColor: Boolean,
     onThemeModeChange: (ThemeMode) -> Unit,
     onAnimationsChange: (Boolean) -> Unit,
-    onPaletteChange: (PaletteVariant) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -103,11 +97,11 @@ fun AppearanceScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Cabecera(onBack)
-            TarjetaTema(themeMode, palette, onThemeModeChange)
+            TarjetaTema(themeMode, onThemeModeChange)
             TarjetaInterruptor(
                 title = stringResource(R.string.appearance_animations),
                 summary = stringResource(R.string.appearance_animations_summary),
@@ -123,7 +117,6 @@ fun AppearanceScreen(
                     onChange = onDynamicColorChange,
                 )
             }
-            TarjetaPaleta(palette, onPaletteChange)
         }
     }
 }
@@ -151,12 +144,12 @@ private fun Cabecera(onBack: () -> Unit) {
 }
 
 @Composable
-private fun TarjetaTema(themeMode: ThemeMode, palette: PaletteVariant, onChange: (ThemeMode) -> Unit) {
+private fun TarjetaTema(themeMode: ThemeMode, onChange: (ThemeMode) -> Unit) {
     UsipipoCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(vertical = 8.dp)) {
             TituloGrupo(stringResource(R.string.appearance_theme))
             SegmentedThemePicker(themeMode, onChange)
-            PreviewTema(palette = palette, themeMode = themeMode)
+            PreviewTema(themeMode = themeMode)
         }
     }
 }
@@ -187,7 +180,7 @@ private fun SegmentedThemePicker(selected: ThemeMode, onChange: (ThemeMode) -> U
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(color = MaterialTheme.colorScheme.surfaceVariant)
-            .padding(4.dp),
+            .padding(8.dp),
     ) {
         val pillWidth = contentWidthPx / options.size
         if (contentWidthPx > 0f) {
@@ -231,7 +224,6 @@ private fun SegmentedThemePicker(selected: ThemeMode, onChange: (ThemeMode) -> U
 /** Vista previa mock de la app: morph-a sus colores con el modo elegido (Cosmos). */
 @Composable
 private fun PreviewTema(
-    palette: PaletteVariant,
     themeMode: ThemeMode,
     modifier: Modifier = Modifier,
 ) {
@@ -241,9 +233,9 @@ private fun PreviewTema(
         MotionTokens.duration(MotionTokens.NORMAL, reduceMotion),
         easing = FastOutSlowInEasing,
     )
-    val tokens = palette.tokens(isDark = effectiveDark)
+    val tokens = fixedTokens(effectiveDark)
     // Los textos usan el esquema base de la app (como en la app real); solo los fondos
-    // y acentos de la paleta morph-an, que es lo que el mock pretende enseñar.
+    // y acentos de la app morph-an, que es lo que el mock pretende enseñar.
     val background by animateColorAsState(Color(tokens.background), spec, "previewBackground")
     val surfaceVariant by animateColorAsState(Color(tokens.surfaceVariant), spec, "previewSurfaceVariant")
     val primary by animateColorAsState(Color(tokens.primary), spec, "previewPrimary")
@@ -257,9 +249,9 @@ private fun PreviewTema(
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(color = background)
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(primary))
                 Text(
@@ -288,7 +280,7 @@ private fun PreviewTema(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(primary, surfaceVariant, secondary).forEach { color ->
                         Box(modifier = Modifier.size(14.dp).clip(CircleShape).background(color))
                     }
@@ -298,7 +290,7 @@ private fun PreviewTema(
                         .height(22.dp)
                         .clip(RoundedCornerShape(11.dp))
                         .background(surfaceVariant)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -346,89 +338,9 @@ private fun TarjetaInterruptor(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(16.dp))
             // El toggle lo gestiona la fila entera (accesibilidad): el Switch es solo visual.
             UsipipoSwitch(checked = enabled)
-        }
-    }
-}
-
-@Composable
-private fun TarjetaPaleta(palette: PaletteVariant, onChange: (PaletteVariant) -> Unit) {
-    UsipipoCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(vertical = 8.dp)) {
-            TituloGrupo(stringResource(R.string.appearance_palette))
-            PALETAS.forEach { variante ->
-                FilaPaleta(
-                    label = stringResource(variante.labelRes()),
-                    description = stringResource(variante.descriptionRes()),
-                    palette = variante,
-                    selected = palette == variante,
-                    onClick = { onChange(variante) },
-                )
-            }
-        }
-    }
-}
-
-/**
- * Fila de paleta: cinco muestras de color, el nombre y una frase.
- *
- * Las muestras se pintan con los tokens de la paleta en el modo actual, no con
- * un color fijo: la fila tiene que enseñar la paleta como se vera al elegirla.
- */
-@Composable
-private fun FilaPaleta(
-    label: String,
-    description: String,
-    palette: PaletteVariant,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val tokens = palette.tokens(isDark = LocalIsDarkTheme.current)
-    val swatches = listOf(
-        tokens.primary,
-        tokens.surfaceVariant,
-        tokens.background,
-        tokens.secondary,
-        tokens.outline,
-    )
-    val borde = if (selected) {
-        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
-    } else {
-        Modifier
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .then(borde)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            swatches.forEach { color ->
-                Box(
-                    modifier = Modifier
-                        .size(20.dp)
-                        .clip(CircleShape)
-                        .background(Color(color)),
-                )
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Column {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
@@ -443,42 +355,6 @@ private fun TituloGrupo(text: String) {
     )
 }
 
-/** Las paletas de la pantalla, en el orden en que se muestran. */
-private val PALETAS = listOf(
-    PaletteVariant.AzulNoche,
-    PaletteVariant.VerdeBosque,
-    PaletteVariant.Ambar,
-    PaletteVariant.Aqua,
-    PaletteVariant.VerdeSalvia,
-    PaletteVariant.Elegancia,
-    PaletteVariant.NeonNocturno,
-    PaletteVariant.LavaFundida,
-)
-
-@StringRes
-private fun PaletteVariant.labelRes(): Int = when (this) {
-    PaletteVariant.AzulNoche -> R.string.appearance_palette_azul_noche
-    PaletteVariant.VerdeBosque -> R.string.appearance_palette_verde_bosque
-    PaletteVariant.Ambar -> R.string.appearance_palette_ambar
-    PaletteVariant.Aqua -> R.string.appearance_palette_aqua
-    PaletteVariant.VerdeSalvia -> R.string.appearance_palette_verde_salvia
-    PaletteVariant.Elegancia -> R.string.appearance_palette_elegancia
-    PaletteVariant.NeonNocturno -> R.string.appearance_palette_neon_nocturno
-    PaletteVariant.LavaFundida -> R.string.appearance_palette_lava_fundida
-}
-
-@StringRes
-private fun PaletteVariant.descriptionRes(): Int = when (this) {
-    PaletteVariant.AzulNoche -> R.string.appearance_palette_desc_azul_noche
-    PaletteVariant.VerdeBosque -> R.string.appearance_palette_desc_verde_bosque
-    PaletteVariant.Ambar -> R.string.appearance_palette_desc_ambar
-    PaletteVariant.Aqua -> R.string.appearance_palette_desc_aqua
-    PaletteVariant.VerdeSalvia -> R.string.appearance_palette_desc_verde_salvia
-    PaletteVariant.Elegancia -> R.string.appearance_palette_desc_elegancia
-    PaletteVariant.NeonNocturno -> R.string.appearance_palette_desc_neon_nocturno
-    PaletteVariant.LavaFundida -> R.string.appearance_palette_desc_lava_fundida
-}
-
 @Preview(name = "Apariencia claro", uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Preview(name = "Apariencia oscuro", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
@@ -487,29 +363,9 @@ private fun AppearanceScreenPreview() {
         AppearanceScreen(
             themeMode = ThemeMode.System,
             animationsEnabled = true,
-            palette = PaletteVariant.VerdeSalvia,
             dynamicColor = false,
             onThemeModeChange = {},
             onAnimationsChange = {},
-            onPaletteChange = {},
-            onDynamicColorChange = {},
-            onBack = {},
-        )
-    }
-}
-
-@Preview(name = "Apariencia lava", uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Composable
-private fun AppearanceScreenLavaPreview() {
-    UsipipoTheme {
-        AppearanceScreen(
-            themeMode = ThemeMode.System,
-            animationsEnabled = true,
-            palette = PaletteVariant.LavaFundida,
-            dynamicColor = false,
-            onThemeModeChange = {},
-            onAnimationsChange = {},
-            onPaletteChange = {},
             onDynamicColorChange = {},
             onBack = {},
         )

@@ -3,7 +3,6 @@ package com.usipipo.vpn.ui.settings.appearance
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.usipipo.vpn.settings.AppSettings
-import com.usipipo.vpn.settings.PaletteVariant
 import com.usipipo.vpn.settings.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,12 +12,11 @@ import kotlinx.coroutines.flow.stateIn
 data class AppearanceUiState(
     val themeMode: ThemeMode,
     val animationsEnabled: Boolean,
-    val palette: PaletteVariant,
     val dynamicColor: Boolean,
 )
 
 /**
- * Ajustes de apariencia: modo de tema, animaciones y paleta de color.
+ * Ajustes de apariencia: modo de tema, animaciones y color dinámico.
  *
  * El estado se mantiene vivo con los cambios del almacen: al cambiar una
  * preferencia, la pantalla y el tema de la app reaccionan de inmediato.
@@ -43,11 +41,6 @@ class AppearanceViewModel(private val appSettings: AppSettings) : ViewModel() {
         appSettings.animationsEnabled = enabled
     }
 
-    /** Elige la paleta de color. */
-    fun setPalette(palette: PaletteVariant) {
-        appSettings.palette = palette.key
-    }
-
     /** Activa o desactiva el color dinámico (Material You). */
     fun setDynamicColor(enabled: Boolean) {
         appSettings.dynamicColor = enabled
@@ -56,7 +49,6 @@ class AppearanceViewModel(private val appSettings: AppSettings) : ViewModel() {
     private fun readState(): AppearanceUiState = AppearanceUiState(
         themeMode = ThemeMode.fromKey(appSettings.themeMode),
         animationsEnabled = appSettings.animationsEnabled,
-        palette = PaletteVariant.fromKey(appSettings.palette),
         dynamicColor = appSettings.dynamicColor,
     )
 }

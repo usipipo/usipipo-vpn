@@ -25,11 +25,9 @@ fun AppearanceRoute(
     AppearanceScreen(
         themeMode = state.themeMode,
         animationsEnabled = state.animationsEnabled,
-        palette = state.palette,
         dynamicColor = state.dynamicColor,
         onThemeModeChange = vm::setThemeMode,
         onAnimationsChange = vm::setAnimationsEnabled,
-        onPaletteChange = vm::setPalette,
         onDynamicColorChange = vm::setDynamicColor,
         onBack = onBack,
     )

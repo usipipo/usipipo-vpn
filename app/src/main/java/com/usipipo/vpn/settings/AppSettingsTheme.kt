@@ -3,7 +3,7 @@ package com.usipipo.vpn.settings
 import android.content.SharedPreferences
 
 /**
- * Ajustes de tema: modo, paleta, animaciones y color dinámico.
+ * Ajustes de tema: modo, animaciones y color dinámico.
  */
 class AppSettingsTheme(private val prefs: SharedPreferences) {
 
@@ -16,11 +16,6 @@ class AppSettingsTheme(private val prefs: SharedPreferences) {
     var animationsEnabled: Boolean
         get() = prefs.getBoolean("animations_enabled", true)
         set(value) = prefs.edit().putBoolean("animations_enabled", value).apply()
-
-    /** Paleta de color activa. */
-    var palette: String
-        get() = prefs.getString("palette", "azul_noche") ?: "azul_noche"
-        set(value) = prefs.edit().putString("palette", value).apply()
 
     /** Si la app toma los colores del fondo de pantalla (Material You). */
     var dynamicColor: Boolean

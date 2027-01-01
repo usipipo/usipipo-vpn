@@ -25,8 +25,8 @@ import com.usipipo.vpn.ui.theme.UsipipoTheme
 fun IconGallery(modifier: Modifier = Modifier) {
     FlowRow(
         modifier = modifier.padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         listOf(
             R.drawable.ic_nav_home, R.drawable.ic_nav_profiles,

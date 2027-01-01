@@ -45,7 +45,7 @@ fun SettingsScreen(
             // Sin esto el reloj y los iconos de la barra de estado se dibujan sobre el
             // logo: el resto de pantallas lo resuelven con contentWindowInsets del Scaffold.
             .statusBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = 24.dp, vertical = 8.dp),
     ) {
         AppHeader()
         Text(
@@ -57,7 +57,7 @@ fun SettingsScreen(
         LazyColumn(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             // Fila de Cuenta: primera fila antes que los grupos del hub.
             // Resumen: email si hay sesión, "Iniciar sesión" si no.
@@ -83,7 +83,7 @@ fun SettingsScreen(
                         text = stringResource(group.titleRes),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 4.dp),
+                        modifier = Modifier.padding(start = 8.dp),
                     )
                     UsipipoCard(modifier = Modifier.fillMaxWidth()) {
                         val filas = mutableListOf<HubRow>()

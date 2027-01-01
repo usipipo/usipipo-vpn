@@ -17,8 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.usipipo.vpn.R
-import com.usipipo.vpn.ui.components.GLOBE_EMOJI
-import com.usipipo.vpn.ui.components.flagEmoji
 import com.usipipo.vpn.ui.theme.LocalPingColors
 import com.usipipo.vpn.ui.theme.MotionTokens
 import com.usipipo.vpn.ui.theme.rememberReduceMotion
@@ -26,8 +24,7 @@ import com.usipipo.vpn.ui.theme.rememberReduceMotion
 /**
  * Fila de país y ping para la pantalla Detalles.
  *
- * - País: emoji de bandera (código ISO 2 letras → regional indicator) + nombre,
- *   o el globo si no hay dato o falló la consulta.
+ * - País: código ISO 2 letras + nombre, o el guion si no hay dato o falló la consulta.
  * - Ping: badge con color según latencia (verde <100 ms, ámbar 100-250 ms, rojo >250 ms,
  *   gris «—» si no hay dato o falló).
  */
@@ -44,29 +41,30 @@ fun CountryPingRow(state: CountryPingUiState, modifier: Modifier = Modifier) {
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val countryInfo = state.countryInfo
             val countryCode = if (countryInfo != null && !countryInfo.error) countryInfo.countryCode else null
-            val flag = countryCode?.let { flagEmoji(it) }?.takeIf { it.isNotEmpty() }
             when {
                 state.isLoadingCountry -> Text(
                     text = stringResource(R.string.country_loading),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                flag != null -> {
+                countryCode != null -> {
                     Text(
-                        text = flag,
-                        style = MaterialTheme.typography.bodyLarge,
+                        text = countryCode,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = countryInfo?.countryName ?: countryCode.orEmpty(),
+                        text = countryInfo?.countryName ?: countryCode,
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
                 else -> Text(
-                    text = GLOBE_EMOJI,
-                    style = MaterialTheme.typography.bodyLarge,
+                    text = "—",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -95,10 +93,10 @@ fun CountryPingRow(state: CountryPingUiState, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodySmall,
             color = colorAnimado,
             modifier = Modifier
-                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .padding(horizontal = 8.dp, vertical = 8.dp)
                 .background(
                     color = colorAnimado.copy(alpha = 0.15f),
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(8.dp),
                 ),
         )
     }

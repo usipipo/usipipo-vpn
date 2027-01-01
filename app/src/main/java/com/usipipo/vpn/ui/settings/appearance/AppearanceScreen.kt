@@ -8,6 +8,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.TweenSpec
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.border
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.preferredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
@@ -212,7 +212,7 @@ private fun SegmentedThemePicker(selected: ThemeMode, onChange: (ThemeMode) -> U
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .preferredHeight(44.dp)
+                        .height(44.dp)
                         .selectable(selected = mode == selected, role = Role.RadioButton, onClick = { onChange(mode) }),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -237,7 +237,7 @@ private fun PreviewTema(
 ) {
     val effectiveDark = themeMode.darkTheme(isSystemInDarkTheme())
     val reduceMotion = rememberReduceMotion()
-    val spec = tween(
+    val spec: TweenSpec<Color> = tween(
         MotionTokens.duration(MotionTokens.NORMAL, reduceMotion),
         easing = FastOutSlowInEasing,
     )
